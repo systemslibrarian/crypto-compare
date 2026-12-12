@@ -1,5 +1,7 @@
 "use client";
 
+import SecurityAdvisoryNotice from "@/components/SecurityAdvisoryNotice";
+
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 type Scenario = {
@@ -21,30 +23,28 @@ const SCENARIOS: Scenario[] = [
     title: "Secure Messaging App",
     goal: "End-to-end encrypted messaging where only sender and recipient can read messages. Forward secrecy so past messages stay safe even if keys are compromised later.",
     stack: [
-      "Encryption → XChaCha20-Poly1305 (message payload)",
-      "Key exchange → ML-KEM-768 hybrid with X25519 (session key agreement)",
-      "Signatures → ML-DSA-65 (identity verification)",
-      "KDF → HKDF (ratchet key derivation)",
-      "Hash → SHA-256 or SHA-3-256 (message chain hashing)",
+      "Protocol → A maintained implementation of a published messaging profile",
+      "Key establishment → The protocol's supported PQ/hybrid mechanism",
+      "Authentication → Verify identity binding and residual classical dependencies separately",
+      "Ratchet → The profile's fresh-secret updates, key erasure, and compromise-recovery rules",
+      "Encryption → The profile's AEAD, nonce, transcript, and replay rules",
     ],
     why: [
-      "XChaCha20-Poly1305 provides authenticated encryption with a 192-bit nonce, making random nonce generation safe for high-volume messaging — no nonce reuse catastrophe.",
-      "Hybrid KEM (ML-KEM + X25519) gives forward secrecy AND post-quantum safety. If either primitive holds, the key exchange is secure.",
-      "HKDF-based key ratcheting ensures compromise of one message key doesn't expose past or future messages (Double Ratchet pattern).",
-      "ML-DSA-65 provides quantum-resistant identity binding for long-lived signing keys.",
+      "A published protocol specifies how its primitives compose and what its security guarantees assume. Do not assemble a messaging protocol from this list.",
+      "A robust hybrid can retain key-establishment protection when one component fails, under its specified combiner and protocol assumptions. Authentication remains a separate property.",
+      "Forward secrecy requires the protocol's ephemeral secrets and erasure rules. Recovery after compromise requires suitable fresh secret input; HKDF alone is insufficient.",
+      "Review initial key establishment, ongoing ratchet steps, and identity authentication separately when planning PQ migration.",
     ],
     realWorld: [
-      "Signal Protocol (X25519 + AES-256-GCM + HKDF ratchet — PQ upgrade planned with PQXDH)",
-      "WhatsApp, Google Messages RCS (Signal Protocol derivatives)",
-      "Apple iMessage (transitioning to PQ3 with ML-KEM)",
-      "Matrix/Element (Olm/Megolm — X25519 + AES-256)",
+      "Signal's published PQXDH specification illustrates hybrid initial key agreement; inspect its authentication assumptions and the deployed ratchet separately.",
+      "Messaging deployments can use different protocol versions and profiles. Verify the actual client release, peer support, and negotiated behavior.",
     ],
     avoid: [
       "Don't use RSA for key exchange — too slow, not forward-secret, broken by quantum.",
       "Don't use AES-GCM with random nonces in high-volume messaging — 96-bit nonce birthday limit means collision risk after ~2³² messages per key.",
       "Don't skip the key ratchet — without forward secrecy, one key compromise exposes the entire conversation history.",
     ],
-    whenChanges: "Once ML-KEM is universally deployed, drop the X25519 classical side of the hybrid. If XChaCha20 gets an IETF RFC, it becomes even more strongly recommended.",
+    whenChanges: "Follow the protocol maintainer's supported migration profile and new cryptanalysis. Do not remove a hybrid component solely because ML-KEM is available; interoperability and the profile's security argument must be reviewed together.",
     algoIds: ["xchacha20poly", "mlkem768", "mldsa65", "hkdf", "sha256"],
   },
   {
@@ -94,7 +94,7 @@ const SCENARIOS: Scenario[] = [
     realWorld: [
       "BitLocker (AES-256 in XTS mode for full-disk encryption)",
       "FileVault (AES-256-XTS)",
-      "age encryption tool (XChaCha20-Poly1305 + X25519)",
+      "Recipient-encrypted file formats may depend on classical public keys even when their payload cipher is strong. Check the actual recipient profile and its migration support.",
       "Rclone crypt (XChaCha20-Poly1305 for cloud file encryption)",
     ],
     avoid: [
@@ -102,7 +102,7 @@ const SCENARIOS: Scenario[] = [
       "Don't use AES-CBC without a separate MAC — CBC alone provides no integrity protection and is vulnerable to padding oracle attacks.",
       "Don't reuse nonces/IVs with AES-GCM — a single nonce reuse is a catastrophic failure that leaks the authentication key.",
     ],
-    whenChanges: "If post-quantum data confidentiality is required (e.g., classified data that must be secret for 30+ years), wrap the file key with ML-KEM in addition to classical key exchange.",
+    whenChanges: "Inventory public-key wrapping and recovery dependencies now. Prefer an application-supported PQ/hybrid recipient format where available; do not invent a file-key wrapping combiner. Document any temporary classical compatibility exception.",
     algoIds: ["aes256gcm", "xchacha20poly", "hkdf", "argon2_kdf", "hmac_drbg", "ctr_drbg"],
   },
   {
@@ -112,20 +112,18 @@ const SCENARIOS: Scenario[] = [
     stack: [
       "Protocol → TLS 1.3 (mandatory — do not use TLS 1.2 for new systems)",
       "Cipher suite → AES-256-GCM or ChaCha20-Poly1305",
-      "Key exchange → X25519 + ML-KEM-768 (hybrid PQ)",
-      "Signatures → ML-DSA-65 or ECDSA P-256 (server certificate)",
+      "Key exchange → A PQ/hybrid group supported by the maintained TLS stack and peers",
+      "Authentication → Supported CA chain and handshake signatures, reviewed separately from the KEM",
       "MAC → Provided by AEAD cipher (GCM/Poly1305)",
     ],
     why: [
-      "TLS 1.3 removes all legacy negotiation — no CBC, no RSA key exchange, no SHA-1. Every connection gets forward secrecy by default.",
+      "TLS 1.3 removes legacy record modes and static RSA key exchange. Forward secrecy still depends on the negotiated handshake, resumption mode, and key lifecycle.",
       "AES-256-GCM is the performance leader with AES-NI; ChaCha20-Poly1305 is the fallback for devices without hardware AES acceleration.",
-      "Hybrid PQ key exchange (X25519 + ML-KEM) protects against \"harvest now, decrypt later\" attacks where adversaries record encrypted traffic to break it with future quantum computers.",
-      "Forward secrecy means each session uses ephemeral keys — compromising the server's long-term key doesn't compromise past sessions.",
+      "A supported robust hybrid can protect recorded session traffic under its key-establishment assumptions; it does not upgrade classical certificate or handshake signatures.",
+      "Chrome's announced March 15, 2027 P-256 change concerns CA keys in chains to the Chrome Root Store. Current enforcement excludes leaf keys and locally trusted private PKI; those exclusions do not establish cryptographic safety.",
     ],
     realWorld: [
-      "Every HTTPS website (TLS 1.3 is the default in all major browsers since 2020)",
-      "Cloudflare, AWS, Google Cloud (all support hybrid PQ key exchange since 2024)",
-      "WireGuard VPN (ChaCha20-Poly1305 + Curve25519 + BLAKE2s)",
+      "Browser and server TLS deployments: verify the actual supported group, certificate path, and fallback configuration.",
       "gRPC, GraphQL over HTTPS — all inherit TLS transport security",
     ],
     avoid: [
@@ -133,7 +131,7 @@ const SCENARIOS: Scenario[] = [
       "Don't use RSA key exchange (static RSA) — it provides no forward secrecy. TLS 1.3 removed it for this reason.",
       "Don't disable certificate validation or pin certificates without a robust rotation strategy.",
     ],
-    whenChanges: "Hybrid PQ key exchange is already recommended. Once ML-KEM certificates are standardized, switch server certificates from ECDSA to ML-DSA.",
+    whenChanges: "Prioritize supported PQ/hybrid key exchange now and arrange a compatible CA-chain transition with the provider. PQ authentication requires a supported signature/certificate profile and verifier support; ML-KEM is a KEM, not a certificate signature scheme.",
     algoIds: ["aes256gcm", "chacha20poly", "mlkem768", "mldsa65"],
   },
   {
@@ -141,30 +139,29 @@ const SCENARIOS: Scenario[] = [
     title: "Long-Term Sensitive Data (Post-Quantum)",
     goal: "Protect data that must remain confidential for 20–50+ years — classified information, medical records, financial archives, legal documents — against future quantum computers.",
     stack: [
-      "KEM → ML-KEM-1024 (NIST FIPS 203, highest security level)",
-      "Encryption → AES-256-GCM (256-bit key, 128-bit PQ security via Grover)",
+      "KEM → A supported ML-KEM profile; category 5 parameters when explicitly required",
+      "Encryption → AES-256-GCM with the protocol's nonce and usage limits",
       "Signatures → SLH-DSA / SPHINCS+ (hash-based, zero reliance on lattice assumptions)",
       "Hash → SHA-3-256 or SHA-512 (quantum-resistant hash functions)",
       "Key derivation → HKDF with SHA-3",
     ],
     why: [
-      "ML-KEM-1024 provides NIST Security Level 5 — the highest standardized post-quantum security. Uses module-lattice assumptions with the strongest parameters.",
-      "AES-256 retains 128-bit security against Grover's quantum search — adequate for all foreseeable quantum computers.",
+      "ML-KEM-1024 is NIST security category 5. Select it when the threat model or applicable policy requires that category; category labels are not exact attack-cost estimates.",
+      "AES-256 has a large key-search margin under conventional analysis. Idealized Grover query counts are not a complete resource estimate or a guarantee about the entire system.",
       "SLH-DSA (SPHINCS+) is hash-based, requiring ONLY hash function security — no lattice, no number theory. It survives even if lattice problems are broken.",
       "\"Harvest now, decrypt later\" is a real threat: nation-state adversaries are believed to be storing encrypted traffic today to decrypt with future quantum computers.",
     ],
     realWorld: [
-      "NSA CNSA 2.0 Suite (mandates ML-KEM, ML-DSA for national security systems by 2030)",
-      "Chrome/Firefox hybrid PQ key exchange (X25519 + ML-KEM-768, active since 2024)",
-      "Signal PQXDH protocol (X25519 + ML-KEM hybrid for message key agreement)",
-      "NIST PQC Migration Timeline: hybrid deployment by 2027, full PQ by 2035",
+      "NSA's December 2026 NSS guidance prioritizes CNSA 2.0 transition, cryptographic inventories, firmware signatures, and hardware roots of trust.",
+      "Browser TLS deployments can use supported ML-KEM hybrid key agreement; certificate authentication remains a separate migration task.",
+      "NIST's December 2026 statement urges migration to its standardized PQ algorithms. Evaluate the applicable policy rather than treating a distant transition date as a safety guarantee.",
     ],
     avoid: [
-      "Don't rely solely on RSA or ECDSA for long-term secrets — Shor's algorithm breaks them completely.",
+      "Don't rely solely on classical key establishment or recipient-key wrapping for long-lived confidentiality. Assess signature and trust-chain lifetimes separately.",
       "Don't wait to start migration — the transition to PQ crypto takes years of testing, deployment, and interoperability work.",
       "Don't assume only KEM needs PQ upgrade — signatures for long-lived certificates and code signing must also be PQ-safe.",
     ],
-    whenChanges: "This IS the change. If lattice assumptions are weakened, fall back to hash-based signatures (SLH-DSA/XMSS) and code-based KEMs (Classic McEliece or HQC).",
+    whenChanges: "Continue migration using current primary guidance. The companies state that the disclosed weaknesses do not affect NIST's PQ standards. Diversify assumptions only through supported, reviewed profiles; do not automatically switch to experimental algorithms because of an unrelated headline.",
     algoIds: ["mlkem1024", "aes256gcm", "slh_dsa", "sha3_256", "hkdf", "classic_mceliece", "hqc"],
   },
   {
@@ -173,28 +170,28 @@ const SCENARIOS: Scenario[] = [
     goal: "Digitally sign documents, API requests, software packages, or JWTs so that recipients can verify the signer's identity and detect any tampering.",
     stack: [
       "Signatures → ML-DSA-65 (post-quantum, NIST FIPS 204)",
-      "Classical fallback → ECDSA P-256 or Ed25519 (if PQ is not yet required)",
-      "Hash → SHA-256 or SHA-3-256 (document hashing before signing)",
+      "Classical compatibility → A documented, time-limited exception with an explicit migration plan",
+      "Message encoding → Follow the signature format's context, hashing, and prehash rules",
       "Timestamping → RFC 3161 TSA (prove when a signature was created)",
     ],
     why: [
       "ML-DSA-65 is NIST FIPS 204 standardized, PQ-safe, and offers a good balance between signature size (~3.3 KB) and security level.",
-      "Ed25519 provides unique deterministic signing — no randomness needed per signature, eliminating a class of implementation bugs that have caused real-world key leakage (Sony PS3 ECDSA fail).",
-      "For hybrid deployments, sign with BOTH ML-DSA and ECDSA — security holds if either primitive is unbroken.",
-      "Signature verification is fast for all recommended schemes — sub-millisecond for classical, low milliseconds for PQ.",
+      "The December advisory changes the deployment decision for retained Ed25519/ECDSA; implementation maturity and historical classical estimates are not an unconditional new-system endorsement.",
+      "Hybrid signatures require a published format, binding, and verification policy. An either-component assurance claim depends on enforcing all required checks; accepting either signature is a different policy.",
+      "Benchmark the actual implementation and include key, signature, certificate, and verifier constraints in the profile choice.",
     ],
     realWorld: [
       "Git commit/tag signing (GPG/SSH signatures using Ed25519)",
       "AWS API Signature v4 (HMAC-SHA-256 for API request signing)",
       "Sigstore/cosign (code signing for containers and software supply chains)",
-      "PDF document signing (ECDSA P-256 or RSA-2048 via Adobe Acrobat)",
+      "PDF document signing: the viewer, signing format, timestamp service, and CA chain must all support the selected profile.",
     ],
     avoid: [
       "Don't use RSA-1024 or DSA — deprecated key sizes with known weaknesses.",
       "Don't use ECDSA without careful nonce management — nonce reuse or bias leaks the private key. Use deterministic ECDSA (RFC 6979) or Ed25519.",
-      "Don't sign data directly — always hash with SHA-256/SHA-3 first, then sign the hash.",
+      "Don't add an arbitrary prehash or mix message-signing and prehash variants; follow the signature profile exactly.",
     ],
-    whenChanges: "Once ML-DSA is universally supported in toolchains and certificate authorities, it should replace Ed25519/ECDSA as the primary signing algorithm.",
+    whenChanges: "Adopt supported PQ signature profiles for new systems now. Review temporary classical exceptions against current advisories and verifier support; update the complete document, certificate, and timestamp chain as the ecosystem permits.",
     algoIds: ["mldsa65", "mldsa44", "slh_dsa", "sha256", "sha3_256"],
   },
   {
@@ -202,28 +199,27 @@ const SCENARIOS: Scenario[] = [
     title: "Key Exchange Between Two Systems",
     goal: "Establish a shared secret between two parties over an untrusted network, with forward secrecy, so that a compromised long-term key doesn't expose past sessions.",
     stack: [
-      "KEM → ML-KEM-768 (NIST FIPS 203) in hybrid with X25519",
-      "KDF → HKDF-SHA-256 (derive symmetric keys from shared secret)",
-      "Authentication → Mutual ML-DSA or ECDSA certificate verification",
+      "Protocol → A supported, reviewed key-establishment profile using ML-KEM, with its specified hybrid where applicable",
+      "Key schedule → The profile's combiner, transcript binding, and derived-key separation",
+      "Authentication → The protocol's identity verification mechanism, with a separate migration assessment",
     ],
     why: [
-      "ML-KEM-768 + X25519 hybrid gives forward secrecy with post-quantum safety — security holds if either assumption is valid.",
-      "ML-KEM encapsulation/decapsulation is very fast (~0.1ms) — negligible overhead versus classical-only key exchange.",
-      "HKDF extracts a uniform key from the KEM shared secret, then expands it into application-specific symmetric keys.",
-      "Ephemeral KEM keys per session provide forward secrecy — compromise of long-term signing keys doesn't reveal past session keys.",
+      "A robust hybrid's protection when one component fails depends on its combiner and complete protocol assumptions, not just the presence of two algorithms.",
+      "Benchmark the selected profile on the actual endpoints, including bandwidth, CPU, memory, and failure handling.",
+      "Use the protocol's exact key schedule and authenticated transcript. Do not invent a generic concatenation or HKDF recipe.",
+      "Forward secrecy depends on ephemeral key handling, erasure, and surviving key-establishment assumptions. The KEM alone does not authenticate either party.",
     ],
     realWorld: [
       "TLS 1.3 hybrid key exchange (X25519 + ML-KEM-768 — deployed in Chrome, Firefox, Cloudflare)",
-      "Signal PQXDH (X25519 + ML-KEM for asynchronous key agreement)",
-      "WireGuard (Curve25519 ECDH — PQ hybrid extensions in development)",
-      "SSH (X25519 key exchange, PQ hybrid extensions in OpenSSH 9.x)",
+      "Signal PQXDH: inspect the published profile's KEM variant and authentication assumptions rather than substituting primitives.",
+      "VPN and SSH deployments: inventory the negotiated key-exchange group and independent peer-authentication algorithms.",
     ],
     avoid: [
       "Don't use static RSA key exchange — no forward secrecy, broken by Shor's.",
       "Don't use raw Diffie-Hellman in small groups (1024-bit) — deprecated by NIST, only 80-bit classical security.",
-      "Don't skip KDF — raw shared secrets from DH/KEM are not uniformly random and must be processed through HKDF before use as symmetric keys.",
+      "Don't alter the specified combiner or key schedule; DH and KEM outputs have different definitions and security arguments.",
     ],
-    whenChanges: "Once all endpoints support ML-KEM natively with NIST certification, drop the X25519 classical component. Monitor NIST for potential parameter adjustments.",
+    whenChanges: "Follow the supported protocol migration path as research and ecosystem support evolve. Removing a classical hybrid component requires a reviewed profile transition, not just ML-KEM availability or certification.",
     algoIds: ["mlkem768", "hkdf", "mldsa65"],
   },
   {
@@ -327,6 +323,10 @@ function algoLink(id: string): string {
 export default function UseCaseGuide() {
   return (
     <div>
+      <SecurityAdvisoryNotice compact />
+      <p style={{ margin: "0 0 16px", color: "var(--color-text-muted)", fontSize: "14px", lineHeight: 1.7 }}>
+        Use these scenarios to identify requirements. Select a maintained implementation of a supported protocol; the algorithm lists are not complete protocol specifications.
+      </p>
       {SCENARIOS.map((s, i) => (
         <div key={i} style={{ borderTop: i === 0 ? "none" : "1px solid var(--color-border)", padding: "20px 0" }}>
           <h3 style={{

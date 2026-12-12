@@ -7,6 +7,9 @@ import { recommendationText } from "@/components/ui";
 import { ALGORITHM_DEMOS } from "@/data/demoResources";
 import { formatAssuranceForExport, type AssuranceProfile } from "@/lib/assurance";
 import type { Algorithm } from "@/types/crypto";
+import SecurityAdvisoryNotice from "@/components/SecurityAdvisoryNotice";
+import { getAlgorithmAdvisoryText } from "@/data/securityAdvisories";
+import { DATASET_VERSION } from "@/lib/datasetVersion";
 
 const ImplementationList = dynamic(() => import("@/components/ImplementationList"), { ssr: false });
 
@@ -23,12 +26,15 @@ export default function AlgoCardDetails({ algo, assurance, implementationCount }
   function copyRecommendation() {
     const text = [
       `## ${algo.name}`,
+      `Dataset: v${DATASET_VERSION}; source review: ${algo.lastReviewed ?? "Not recorded"}`,
       `Recommendation: ${recommendationText(algo.recommendation)}`,
       `Rationale: ${algo.recommendationRationale}`,
       `Assurance: ${formatAssuranceForExport(algo)}`,
       `Use cases: ${algo.useCases}`,
       algo.whyNotThis ? `Caution: ${algo.whyNotThis}` : "",
       algo.notes ? `Notes: ${algo.notes}` : "",
+      getAlgorithmAdvisoryText(algo.id),
+      ...(algo.sources ?? []).map((source) => `Source: ${source.label} — ${source.url}`),
     ].filter(Boolean).join("\n");
     navigator.clipboard.writeText(text).then(() => {
       markCopied();
@@ -39,6 +45,7 @@ export default function AlgoCardDetails({ algo, assurance, implementationCount }
 
   return (
     <div className="recordDetails">
+      <SecurityAdvisoryNotice algorithmId={algo.id} />
       <div className="recordDetailGrid">
         <DetailField label="Best known attack" value={algo.bestAttack} />
         <DetailField label="Performance" value={algo.performance} />

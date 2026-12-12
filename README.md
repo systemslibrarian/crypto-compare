@@ -2,9 +2,11 @@
 
 **Cryptographic algorithm decision system for engineers, architects, and technical decision-makers.**
 
-100 algorithms. 17 categories. 259 unique linked public demos. Sourced recommendations. Safe-usage guidance. Reference architectures. Post-quantum migration context.
+100 algorithms. 17 categories. 262 unique linked public demos. Sourced recommendations. Safe-usage guidance. Reference architectures. Post-quantum migration context.
 
 🌐 **[Live Site →](https://crypto-compare.systemslibrarian.dev/)**
+
+**Current advisory — reviewed December 12, 2026:** [December cryptography guidance and Chrome CA-key policy](https://crypto-compare.systemslibrarian.dev/advisories/). Recommendations now prioritize supported PQ or hybrid profiles and document interim classical compatibility. The public disclosures do not identify a confirmed list of broken algorithms or establish revised attack costs. Published security estimates remain distinct from current deployment advice.
 
 > *So whether you eat or drink or whatever you do, do it all for the glory of God.* — 1 Corinthians 10:31
 
@@ -63,24 +65,25 @@ Trust still has limits here:
 
 ### Freshness Snapshot
 
-- provenance entries currently carry review dates spanning **2026-04-18** through **2026-04-18**
+- algorithm provenance currently records the source-verification pass dated **2026-09-17**
 - each algorithm record includes a `lastReviewed` value in the dataset provenance
+- the targeted December guidance review has its own **2026-12-12** advisory date; it does not restamp unchanged specifications, benchmarks, or every historical source as newly reviewed
 - recommendation confidence should drop as that review window gets older relative to new cryptanalysis, standards work, or deployment changes
 
 ---
 
 ## If You're Building X → Use This
 
-These are conservative defaults, not universal laws. They are meant to get a capable engineer onto safe ground quickly.
+These starting points require a supported protocol profile, implementation review, and the current advisory. Classical public-key compatibility choices need explicit conditions and a migration plan.
 
 | Building | Recommended Stack | Why It Works | Real-World Pattern | Avoid This | When It Changes |
 |----------|-------------------|--------------|--------------------|------------|-----------------|
-| **Secure Messaging** | XChaCha20-Poly1305 + X25519/ML-KEM-768 hybrid + HKDF ratchet + strong identity signatures | AEAD for confidentiality and integrity, hybrid exchange for forward secrecy plus PQ transition, ratcheting for compartmentalization | Signal-style designs, PQXDH-style migration, modern end-to-end messaging | Static RSA, no ratchet, random-nonce AES-GCM at very high message volume without discipline | Shift more fully to PQ components as ecosystem support matures |
+| **Secure Messaging** | A maintained end-to-end messaging protocol with supported PQ or hybrid key establishment, authenticated identities, and a specified ratchet | Security depends on the complete protocol, including authentication, state handling, and key erasure; a list of primitives does not establish these properties | Protocol-specific migration with maintained clients and interoperability checks | Homemade KEM combinations or ratchets, treating hybrid exchange as PQ authentication | Review identity-signature migration, compromise recovery, and supported protocol versions separately |
 | **Password Storage / Authentication** | Argon2id with strong memory cost, unique salt, TLS in transit | Memory-hard password hashing raises attacker cost materially after database compromise | Modern password storage guidance, password managers, current OWASP direction | MD5, SHA-1, SHA-256 alone, unsalted hashes, low-cost PBKDF2 for new systems | Tune parameters upward as commodity hardware improves |
 | **File / Object Encryption at Rest** | AES-256-GCM where hardware acceleration exists, otherwise XChaCha20-Poly1305; HKDF for key separation | AEAD prevents silent tampering; per-file derivation limits blast radius | Per-file encryption, backup encryption, encrypted archives, object storage | ECB, CBC without authentication, nonce reuse, same key for every purpose | Add PQ wrapping when long-term confidentiality matters; use a storage-specific design such as XTS-AES for full-disk encryption |
-| **API / Web Encryption** | TLS 1.3 with AES-256-GCM or ChaCha20-Poly1305; X25519 with hybrid PQ where available | Removes legacy negotiation problems, provides forward secrecy, aligns with modern transport security practice | HTTPS, service-to-service APIs, gRPC over TLS | TLS 1.0/1.1, RSA key exchange, skipping certificate validation | Certificate and KEM choices change as PQ standards land in mainstream PKI |
-| **Long-Term Sensitive Data** | ML-KEM-1024 + AES-256 + conservative signature choice such as SLH-DSA for archival cases | Designed for data that may need to survive the classical-to-PQ transition | Government, medical, legal, and archival confidentiality planning | Waiting for a "perfect" migration moment, assuming RSA/ECC is fine for multi-decade secrecy | Reassess if PQ cryptanalysis materially changes confidence in current assumptions |
-| **Digital Signatures** | ML-DSA for PQ planning; Ed25519 for classical deployments where appropriate | Clear modern defaults with strong ecosystems and fewer operational traps than older options | Software signing, document signing, API auth, commit signing | RSA-1024, legacy DSA, fragile ECDSA deployments with poor nonce handling | Toolchain and compliance requirements may force different choices in regulated environments |
+| **API / Web Encryption** | TLS 1.3 with a supported RFC 10024 hybrid group such as X25519MLKEM768; P-384 only as an applicable interim fallback | Reviewed key establishment and record protection; certificate authentication remains a separate migration dependency | HTTPS, service-to-service APIs, gRPC over TLS | TLS 1.0/1.1, static RSA key exchange, skipped certificate validation, assuming hybrid TLS authenticates peers post-quantum | Inspect all CA keys for Chrome's planned March 15, 2027 rule; distinguish public trust chains from private PKI and leaf keys |
+| **Long-Term Sensitive Data** | A reviewed recipient-encryption profile with supported PQ or hybrid key establishment, KDF, AEAD, and authenticated recipient keys | The complete profile protects payloads and binds key establishment to the intended recipients; a KEM alone does not encrypt files | Government, medical, legal, and archival confidentiality planning | Waiting for a "perfect" migration moment, treating stronger ECC or RSA as a PQ destination | Prioritize data lifetime and exposure; plan signatures, trust chains, timestamps, and archival verification separately |
+| **Digital Signatures** | A supported PQ signing and verifier profile, with ML-DSA or SLH-DSA where the ecosystem supports it; documented classical compatibility where required | A signature scheme must fit the verifier, encoding, key-management, and trust-chain requirements | Software signing, document signing, API auth, commit signing | Treating Ed25519 as an unconditional new-system default, confusing a KEM with a signature scheme, homemade dual-signature policy | Migrate verifiers and durable trust roots alongside signing keys; verify actual profile and compliance support |
 
 The live tool expands these with detailed stacks, rationale, tradeoffs, and links into specific algorithms.
 
@@ -276,7 +279,7 @@ Some choices in cryptography are not pure right-or-wrong decisions. They are jud
 
 Common examples:
 - **how aggressively to push post-quantum migration today** for systems with different risk horizons and compatibility budgets
-- **Ed25519 vs ECDSA P-256** in environments where deployment simplicity and regulatory expectations pull in different directions
+- **interim classical signature compatibility** where deployment constraints and applicable policy differ; Ed25519 and ECDSA P-256 now carry dated migration guidance
 - **ML-DSA vs more conservative hash-based signatures** when long-term confidence matters more than size or speed
 - **Groth16 vs PLONK vs zk-STARKs** when proof size, trusted setup assumptions, prover cost, and transparency matter differently
 
@@ -304,7 +307,7 @@ That honesty is part of the trust model, not a weakness in spite of it.
 | **Download justification reports** | Markdown output for architecture reviews and design discussion |
 | **Filter and sort** | PQ-safe, publication stage, NIST status, deployment, origin, and category-appropriate size dimensions; unlike security properties are never globally ranked |
 | **Review hybrid patterns** | Classical-plus-PQ constructions for practical migration planning |
-| **Explore linked demo projects** | 259 unique linked public demos across the mapped categories, with per-category project context in the explainer panels |
+| **Explore linked demo projects** | 262 unique linked public demos across the mapped categories, with per-category project context in the explainer panels |
 | **Read safety and architecture guidance** | Use-case content, pitfalls, library direction, and system-level flows |
 
 ### Coverage Snapshot
@@ -424,7 +427,7 @@ Each category in the app links to working demo projects that illustrate the cryp
 
 - Full live crypto-lab index: [crypto-lab.systemslibrarian.dev](https://crypto-lab.systemslibrarian.dev/)
 - App mapping source of truth: [src/data/demoResources.ts](src/data/demoResources.ts)
-- Current mapped crypto-lab demos: **259** unique slugs (kept in sync with the live crypto-lab catalog)
+- Current mapped crypto-lab demos: **262** unique slugs (kept in sync with the live crypto-lab catalog)
 
 The list below is representative rather than exhaustive.
 

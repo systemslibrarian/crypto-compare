@@ -1,7 +1,7 @@
 import { getSizeMetric } from "@/lib/dataset";
 import type { Algorithm, AlgorithmCategory } from "@/types/crypto";
 
-const DEFAULT_RECOMMENDED_IDS = new Set(["xchacha20poly", "aes256gcm", "curve25519", "ed25519", "mlkem768", "mldsa65", "argon2id", "hmac_sha256", "kmac256"]);
+const DEFAULT_RECOMMENDED_IDS = new Set(["xchacha20poly", "aes256gcm", "mlkem768", "mldsa65", "argon2id", "hmac_sha256", "kmac256"]);
 
 export type AlgorithmSortOption = "name" | "publicKey" | "signature";
 
@@ -41,7 +41,7 @@ export function filterAlgorithms(algorithms: Algorithm[], options: FilterAlgorit
   let items = options.globalSearch ? [...algorithms] : algorithms.filter((algorithm) => belongsToCategory(algorithm, options.category));
 
   if (options.showDefaults) {
-    items = items.filter((algorithm) => DEFAULT_RECOMMENDED_IDS.has(algorithm.id));
+    items = items.filter((algorithm) => DEFAULT_RECOMMENDED_IDS.has(algorithm.id) && algorithm.recommendation === "recommended");
   }
 
   if (options.favoritesOnly && options.favorites.length > 0) {

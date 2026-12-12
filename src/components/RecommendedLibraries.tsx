@@ -1,5 +1,7 @@
 "use client";
 
+import SecurityAdvisoryNotice from "@/components/SecurityAdvisoryNotice";
+
 interface LibEntry {
   name: string;
   note: string;
@@ -37,16 +39,16 @@ const CATEGORIES: CategorySection[] = [
     title: "Key Exchange / KEM",
     color: "var(--color-badge-purple-text)",
     libs: [
-      { name: "libsodium", note: "X25519 key exchange out of the box. Used by WireGuard, Signal, and age. Simple API, hard to misuse." },
-      { name: "BoringSSL / AWS-LC", note: "X25519, P-256 ECDH, and ML-KEM (Kyber) for post-quantum hybrid key exchange. Used in Chrome's TLS 1.3 PQ experiments." },
-      { name: "liboqs (Open Quantum Safe)", note: "Reference C implementations of ML-KEM (Kyber), BIKE, HQC, and other NIST PQC finalists. Designed for research and early integration." },
-      { name: "pqcrypto (Rust)", note: "Rust bindings around PQClean's verified post-quantum implementations. Suitable for Rust-native PQ integration." },
-      { name: "Go crypto/ecdh + mlkem768", note: "Standard library X25519/P-256 ECDH. Go 1.23+ includes crypto/mlkem for ML-KEM-768." },
+      { name: "libsodium", note: "Provides classical X25519 key-agreement APIs. Evaluate its role in an existing protocol and the December migration advisory; library support is not a new-system recommendation for standalone X25519." },
+      { name: "BoringSSL / AWS-LC", note: "Check the exact release's supported TLS hybrid groups, parameter sets, fallback behavior, and validation evidence. Use the protocol implementation rather than assembling its primitives yourself." },
+      { name: "liboqs (Open Quantum Safe)", note: "Provides PQ algorithms for research and integration work. Confirm each algorithm's current status and do not treat experimental availability as production approval." },
+      { name: "pqcrypto (Rust)", note: "PQClean-based bindings require version, maintenance, side-channel, and protocol-integration review. A portable implementation is not automatically formally verified or production validated." },
+      { name: "Go crypto/ecdh and crypto/mlkem", note: "Check the selected Go release's standard-library APIs and supported TLS profiles. crypto/ecdh provides classical key agreement; crypto/mlkem provides a KEM, not peer authentication." },
     ],
     notes: [
-      "For classical key exchange, X25519 is the recommended default — it is faster, simpler, and harder to misuse than ECDH over NIST curves.",
-      "For post-quantum readiness, use hybrid key exchange: X25519 + ML-KEM-768. This is what Chrome and Cloudflare deploy today.",
-      "PQClean provides clean, portable C reference implementations of all NIST PQC finalists. Use it when language-specific libraries aren't available.",
+      "For new systems, prioritize supported, reviewed ML-KEM protocol profiles, including their specified hybrid where appropriate. Retained standalone X25519 requires a documented compatibility exception and migration plan.",
+      "A hybrid's component-failure guarantee depends on the specified combiner, transcript binding, downgrade resistance, and other protocol assumptions. Review peer authentication separately.",
+      "Choose the maintained protocol/library implementation and its validation evidence before selecting individual primitives. Do not improvise a KEM combiner or replace a protocol group without interoperability review.",
     ],
   },
   {
@@ -54,17 +56,17 @@ const CATEGORIES: CategorySection[] = [
     title: "Digital Signatures",
     color: "var(--color-badge-green-text)",
     libs: [
-      { name: "libsodium", note: "Ed25519 signatures. Deterministic, fast, constant-time. Used by SSH, WireGuard, Minisign, and most modern signing systems." },
+      { name: "libsodium", note: "Provides Ed25519 signatures. Its implementation maturity does not remove the scheme's classical assumptions; retained use needs a compatibility and migration review." },
       { name: "BoringSSL", note: "Ed25519, ECDSA (P-256, P-384), RSA. Battle-tested in Chrome and Android's code signing." },
       { name: "ring (Rust)", note: "Ed25519 and ECDSA. Minimal surface area, correctness-focused. Powers rustls." },
       { name: "Go crypto/ed25519", note: "Standard library Ed25519. Constant-time, well-reviewed." },
-      { name: "liboqs", note: "ML-DSA (Dilithium), SLH-DSA (SPHINCS+), FN-DSA (Falcon) for post-quantum signatures. Early-stage but tracks NIST standards." },
+      { name: "liboqs", note: "Supports PQ signature experimentation and integration. Verify the exact standardized algorithm/version, implementation assurances, and application format before deployment." },
       { name: "Bouncy Castle (Java / C#)", note: "Broad signature algorithm support including Ed25519, EdDSA, ECDSA, RSA-PSS, and post-quantum candidates." },
     ],
     notes: [
-      "Ed25519 is the recommended default for new systems. It is deterministic (no nonce to misuse), fast, and has a 128-bit security level.",
-      "For FIPS compliance, use ECDSA with P-256 or P-384, or RSA-PSS with 3072+ bit keys.",
-      "For post-quantum, ML-DSA (Dilithium) is the NIST primary standard. SLH-DSA (SPHINCS+) is hash-based and conservative but has larger signatures.",
+      "For new systems, prefer supported ML-DSA or SLH-DSA profiles with vetted implementations and compatible verifiers. Ed25519/ECDSA are compatibility exceptions requiring current risk assessment, not unconditional defaults.",
+      "FIPS compliance depends on the applicable algorithm profile and validated module/configuration; FIPS 186-5 does not universally mandate P-256. P-384 or RSA-3072 may be supported interim choices under the relevant policy, but neither is post-quantum secure.",
+      "ML-DSA and SLH-DSA provide different PQ signature assumptions and size/performance tradeoffs. Hybrid signatures additionally require a specified binding and verification policy; do not assume that accepting either signature preserves an either-component security claim.",
     ],
   },
   {
@@ -175,6 +177,8 @@ export default function RecommendedLibraries() {
         <strong style={{ color: "var(--color-badge-red-text)" }}>Never write your own cryptographic primitives.</strong>{" "}
         Prefer maintained, well-reviewed libraries and verify the exact version, configuration, support policy, and validation evidence required by your threat model.
       </p>
+
+      <SecurityAdvisoryNotice compact />
 
       {CATEGORIES.map((cat, i) => (
         <div

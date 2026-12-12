@@ -1,5 +1,7 @@
 "use client";
 
+import SecurityAdvisoryNotice from "@/components/SecurityAdvisoryNotice";
+
 const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 
 type Architecture = {
@@ -16,54 +18,55 @@ const ARCHITECTURES: Architecture[] = [
   {
     icon: "💬",
     title: "Secure Messaging System",
-    flow: "Sender → Key Exchange → Session Keys → Encrypt Message → Authenticate → Transmit → Decrypt → Verify",
+    flow: "Authenticate identity and key establishment → Derive session keys → Ratchet message keys → Encrypt and verify each message",
     stack: [
-      { label: "Identity Keys", value: "ML-DSA-65 (long-lived signing key per user)" },
-      { label: "Key Exchange", value: "X25519 + ML-KEM-768 hybrid (ephemeral per session)" },
-      { label: "Key Derivation", value: "HKDF-SHA-256 (Double Ratchet for per-message keys)" },
-      { label: "Message Encryption", value: "XChaCha20-Poly1305 (AEAD, 192-bit nonce)" },
-      { label: "Hash Chain", value: "SHA-256 (conversation transcript binding)" },
+      { label: "Protocol", value: "Maintained implementation of a published messaging profile" },
+      { label: "Identity Authentication", value: "Verify the profile's identity scheme, trust mechanism, and PQ migration support" },
+      { label: "Key Establishment", value: "Supported PQ/hybrid profile with an explicitly specified combiner" },
+      { label: "Key Lifecycle", value: "The protocol's key schedule, fresh-secret ratchet, and key-erasure rules" },
+      { label: "Message Encryption", value: "The profile's AEAD, nonce handling, and replay protection" },
     ],
     explanation: [
-      "Each user generates a long-lived ML-DSA identity key pair. Public keys are uploaded to a server or distributed out-of-band.",
-      "When Alice messages Bob, they perform a hybrid key exchange: X25519 for classical security + ML-KEM-768 for post-quantum safety. This produces a shared root secret.",
-      "HKDF derives a chain of per-message keys from the root secret (Double Ratchet pattern). Each message uses a unique key — compromising one key doesn't reveal others.",
-      "Each message is encrypted with XChaCha20-Poly1305 using a fresh key. The 192-bit nonce eliminates birthday collision risk even with random generation.",
-      "Identity signatures authenticate the key exchange, preventing a man-in-the-middle from substituting their own keys.",
+      "Choose a protocol supported by both peers. Treat the algorithm links below as background references, not a recipe for a new protocol.",
+      "Verify how the protocol authenticates identity keys and binds them to key establishment. PQ key agreement does not by itself prevent impersonation.",
+      "Use the profile's exact KEM combiner, transcript binding, failure behavior, and downgrade rules. A robust hybrid's component-failure guarantee depends on these assumptions.",
+      "Follow its ratchet and key-erasure rules. A one-way KDF chain alone cannot recover security after the chain secret is compromised; recovery requires suitable fresh secret input.",
+      "Inventory residual classical identity and ratchet dependencies. Follow the protocol maintainer's migration guidance and test compatibility before changing them.",
     ],
     properties: [
-      "Confidentiality — only sender and recipient can decrypt messages",
-      "Forward secrecy — compromising long-term keys doesn't expose past messages",
-      "Post-compromise security — new ratchet steps restore security after temporary key compromise",
-      "Post-quantum safety — ML-KEM-768 protects against future quantum computers",
-      "Authentication — ML-DSA identity keys prevent impersonation",
+      "Confidentiality — depends on the profile's key establishment, AEAD, and endpoint security",
+      "Forward secrecy — depends on ephemeral secrets and their erasure",
+      "Recovery after compromise — depends on an authenticated ratchet that introduces uncompromised fresh secrets",
+      "PQ protection — assess initial key establishment, later ratchet steps, and authentication separately",
+      "Authentication — requires a trusted identity binding and the profile's verification rules",
     ],
     algoIds: ["mldsa65", "mlkem768", "hkdf", "xchacha20poly", "sha256"],
   },
   {
     icon: "🌐",
-    title: "Web API / TLS-Like Transport",
+    title: "Web API / TLS 1.3 Transport",
     flow: "Client → ClientHello → Server Certificate → Hybrid Key Exchange → Derive Session Keys → Encrypted Application Data ↔ Server",
     stack: [
-      { label: "Key Exchange", value: "X25519 + ML-KEM-768 (hybrid, ephemeral)" },
-      { label: "Server Auth", value: "ECDSA P-256 certificate (ML-DSA transition planned)" },
+      { label: "Key Exchange", value: "A PQ/hybrid group supported by the maintained TLS stack and both peers" },
+      { label: "Server Auth", value: "Supported certificate chain and handshake signature; review CA and leaf keys separately" },
       { label: "Record Encryption", value: "AES-256-GCM (with AES-NI) or ChaCha20-Poly1305 (fallback)" },
       { label: "Key Derivation", value: "HKDF-SHA-256 (TLS 1.3 key schedule)" },
-      { label: "CSPRNG", value: "CTR-DRBG or ChaCha20-DRBG (session randomness)" },
+      { label: "Randomness", value: "Use the TLS library's supported operating-system entropy integration" },
     ],
     explanation: [
-      "Client sends supported cipher suites and a hybrid key share (X25519 + ML-KEM-768 public values) in one round trip.",
-      "Server responds with its certificate (ECDSA P-256 today, ML-DSA in future) and its half of the hybrid key share.",
-      "Both sides independently derive the same session keys using HKDF over the combined shared secret. No party ever transmits the session key.",
+      "The client and server negotiate a supported TLS key-exchange group. Verify the negotiated group and any fallback behavior rather than inferring PQ protection from TLS 1.3 alone.",
+      "Certificate-chain validation and the server's CertificateVerify signature authenticate the handshake independently of the KEM. A PQ/hybrid key exchange does not upgrade those signatures.",
+      "The TLS implementation follows the selected profile's combiner and key schedule. Do not replace these with a generic shared-secret recipe.",
       "All subsequent application data is encrypted with AES-256-GCM (if AES-NI available) or ChaCha20-Poly1305, using per-record sequence numbers as nonces.",
-      "Ephemeral key exchange means each session uses fresh keys — even if the server's long-term certificate key is compromised, past sessions remain protected.",
+      "Forward-secrecy claims depend on the actual handshake, session-resumption mode, key erasure, and surviving key-establishment assumptions.",
+      "Chrome announced March 15, 2027 distrust for ECDSA P-256 CA keys in chains to the Chrome Root Store. Its current enforcement excludes leaf keys and locally trusted private PKI; this is neither a blanket ECDH ban nor a security endorsement of those exclusions. Arrange a supported replacement CA chain with the provider.",
     ],
     properties: [
       "Confidentiality — all application data encrypted with AEAD",
-      "Server authentication — certificate chain verifies server identity",
-      "Forward secrecy — ephemeral DH/KEM keys per session",
+      "Server authentication — valid certificate chain, hostname checks, and handshake signature",
+      "Forward secrecy — evaluate the negotiated handshake and erasure policy",
       "Replay protection — sequence numbers prevent message replay",
-      "Post-quantum safety — hybrid KEM protects against harvest-now-decrypt-later",
+      "PQ confidentiality — the negotiated hybrid can protect recorded traffic under its assumptions; authentication remains a separate migration task",
     ],
     algoIds: ["mlkem768", "aes256gcm", "chacha20poly", "hkdf", "ctr_drbg"],
   },
@@ -124,27 +127,27 @@ const ARCHITECTURES: Architecture[] = [
   {
     icon: "✍️",
     title: "Document Signing & Verification",
-    flow: "Document → SHA-256 Hash → Sign(private key) → Distribute(document + signature + certificate)  ·  Verify: Hash → Check Signature(public key) → Validate Certificate Chain",
+    flow: "Apply the document-signature profile → Sign and bind identity → Distribute signed object → Verify signature, certificate chain, and archival evidence",
     stack: [
-      { label: "Hash", value: "SHA-256 or SHA-3-256 (document digest)" },
-      { label: "Signature", value: "ML-DSA-65 (PQ-safe) or Ed25519 (classical)" },
+      { label: "Message Encoding", value: "Use the signature profile's message or prehash encoding and context" },
+      { label: "Signature", value: "Application-supported ML-DSA or SLH-DSA profile; documented classical exception if required for compatibility" },
       { label: "Certificate", value: "X.509 with CA chain (identity binding)" },
       { label: "Timestamping", value: "RFC 3161 TSA (prove signature existed at time T)" },
-      { label: "Archival", value: "SLH-DSA / XMSS (hash-based, longest-lived PQ confidence)" },
+      { label: "Archival", value: "Supported evidence-renewal, timestamp, and trust-chain migration plan" },
     ],
     explanation: [
-      "The document is hashed with SHA-256 to produce a fixed-size digest. The signer never signs the raw document — always the hash.",
-      "The signer's private key (ML-DSA-65 for PQ safety, or Ed25519 for classical deployments) signs the hash. The signature is attached to the document along with the signer's certificate.",
-      "The verifier independently hashes the document, then checks the signature against the signer's public key from the certificate. If the hash or signature doesn't match, the document has been tampered with.",
-      "An RFC 3161 timestamp from a trusted authority proves the signature existed before a certain time — critical for legal documents and non-repudiation.",
-      "For documents requiring validity over 20+ years, use SLH-DSA (SPHINCS+) — a hash-based scheme whose security depends only on hash function properties, the most conservative PQ assumption.",
+      "Choose a signature format supported by all verifiers. Follow its message encoding, hashing, context, and prehash rules; adding an arbitrary prehash can change the scheme.",
+      "Prefer a vetted PQ signature profile for new deployments. Review retained Ed25519/ECDSA dependencies under the December advisory and assign a migration owner and date.",
+      "Verify the signed content, identity binding, certificate path, and validity policy. A PQ document signature does not upgrade a classical certificate chain.",
+      "Trusted timestamps can provide evidence that a signed object existed at a stated time, subject to the timestamp authority's trust chain, validation policy, and continuing cryptographic strength.",
+      "Plan archival evidence renewal and trust-anchor migration. Hash-based signatures diversify assumptions, but they do not by themselves guarantee decades of valid identity or timestamp evidence.",
     ],
     properties: [
-      "Authenticity — signature proves the signer's identity via certificate chain",
+      "Authenticity — requires a trusted identity binding and valid verification policy",
       "Integrity — any modification to the document invalidates the signature",
-      "Non-repudiation — signer cannot deny signing (with timestamping for temporal proof)",
-      "Post-quantum safety — ML-DSA-65 protects against future quantum forgery",
-      "Archival safety — SLH-DSA provides maximum long-term confidence",
+      "Accountability — signature and timestamp evidence must be interpreted with key custody and policy",
+      "PQ signatures — assess the document, certificate, and timestamp signatures independently",
+      "Archival assurance — maintain verifiable evidence as algorithms and trust anchors change",
     ],
     algoIds: ["sha256", "sha3_256", "mldsa65", "slh_dsa", "xmss"],
   },
@@ -157,6 +160,10 @@ function algoLink(id: string): string {
 export default function ReferenceArchitectures() {
   return (
     <div>
+      <p style={{ margin: "0 0 16px", color: "var(--color-text-muted)", fontSize: "14px", lineHeight: 1.7 }}>
+        These patterns identify decisions to review. Deploy a maintained implementation of a published protocol; the listed primitives do not define a complete protocol.
+      </p>
+      <SecurityAdvisoryNotice compact />
       {ARCHITECTURES.map((arch, i) => (
         <div key={i} style={{ borderTop: i === 0 ? "none" : "1px solid var(--color-border)", padding: "20px 0" }}>
           <h3 style={{

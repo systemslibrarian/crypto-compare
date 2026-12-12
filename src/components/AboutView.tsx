@@ -6,6 +6,7 @@ import { ALGORITHMS } from "@/data/algorithms";
 import { withProvenance } from "@/lib/dataset";
 import { formatReviewDate } from "@/components/ui";
 import { DATASET_VERSION } from "@/lib/datasetVersion";
+import { ADVISORY_REVIEWED_AT } from "@/data/securityAdvisories";
 import { ALGORITHM_COUNT, CATEGORY_COUNT } from "@/lib/siteStats";
 
 const snapshot = summarizeReviewWindow(withProvenance(ALGORITHMS));
@@ -143,19 +144,23 @@ export default function AboutView() {
             </p>
           </Section>
 
+          <Section title="Current advisories and evidence">
+            <p>We separate published attack estimates, formal standards status, deployment restrictions, and precautionary migration recommendations. An advisory can change a recommendation before a public exploit exists. It does not supply an invented security-bit estimate or establish that every related construction is broken.</p>
+            <p>Read the <Link href="/advisories" style={linkStyle}>December 2026 advisory and primary sources</Link>. Scope matters: CA-chain policy, endpoint authentication, hybrid key agreement, and symmetric encryption require separate assessments.</p>
+          </Section>
+
           <Section title="Update cadence &amp; freshness">
             <p>
-              Each algorithm&apos;s <code>lastReviewed</code> date records when its claims and citations were last
-              re-verified against primary sources. On <strong>{formatReviewDate(snapshot.latest)}</strong> all{" "}
-              {snapshot.coverage} entries were re-verified in a single pass (dataset v{DATASET_VERSION}), so they share
-              that date — a genuine source-verification stamp, not a claim that each was independently re-derived on a
-              different day. That pass confirmed primary-source citations resolve and support each claim, refreshed
-              post-quantum standardization status, and corrected stale or broken references.
+              Each algorithm&apos;s <code>lastReviewed</code> date records its broader source verification.
+              The current source-review window is {formatReviewDate(snapshot.earliest)} to {formatReviewDate(snapshot.latest)}.
+              Dataset v{DATASET_VERSION} also includes a targeted advisory reviewed on {ADVISORY_REVIEWED_AT};
+              that date does not represent a fresh audit of all {snapshot.coverage} entries. Advisory dates,
+              scope, and primary sources travel separately with recommendations and exports.
             </p>
             <p style={{ marginTop: "10px" }}>
               <strong>What that review is and is not:</strong> it is automated primary-source re-verification and a
               cryptanalysis scan — not an expert cryptographer&apos;s sign-off. Automated freshness checks flag entries
-              older than 120 days so reviews don&apos;t silently lapse. Treat research-grade entries as a prompt to
+              older than 120 days so reviews don&apos;t silently lapse. Major cryptanalytic disclosures, official guidance, and deployment-policy changes trigger an immediate targeted review regardless of record age. Treat research-grade entries as a prompt to
               verify more aggressively against your own threat model.
             </p>
           </Section>

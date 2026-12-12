@@ -13,7 +13,7 @@ describe("advisor rule engine", () => {
   const algorithmIds = new Set(ALGORITHMS.map((algorithm) => algorithm.id));
 
   it("has a versioned, valid, acyclic ruleset", () => {
-    expect(ADVISOR_RULESET_VERSION).toMatch(/^\d{4}\.\d{2}\.\d+$/);
+    expect(ADVISOR_RULESET_VERSION).toBe("2026.12.1");
     expect(validateAdvisorRules(DECISION_TREE, algorithmIds)).toEqual([]);
   });
 
@@ -88,5 +88,62 @@ describe("advisor rule engine", () => {
     expect(resolved.result?.id).toBe("mlkem768");
     expect(resolved.history.map((step) => step.optionId)).toEqual(["start.2", "kem.2"]);
     expect(() => resolveAdvisorChoicePath(DECISION_TREE, ["start.2", "sig.1"])).toThrow(/does not belong/);
+  });
+
+  it("keeps compatibility outcomes conditional on current migration evidence", () => {
+    const exchange = resolveAdvisorChoicePath(DECISION_TREE, ["start.2", "kem.1"]).result!;
+    const signing = resolveAdvisorChoicePath(DECISION_TREE, ["start.3", "sig.1"]).result!;
+
+    for (const outcome of [exchange, signing]) {
+      expect(outcome.reason).toContain("December 2026");
+      expect(outcome.reason).toMatch(/migration/);
+      expect(outcome.reason).toMatch(/do not establish a new attack cost/);
+      expect(outcome.reason).toMatch(/not post-quantum|standalone X25519/);
+    }
+  });
+
+  it("does not promise a date of safety or equivalent security for classical encryption", () => {
+    const reasons = [
+      DECISION_TREE.asymmetric.question,
+      ...DECISION_TREE.asymmetric.options.map((option) => option.label),
+      ...DECISION_TREE.asymmetric_rsa.options.flatMap((option) => [option.label, option.answer!.reason]),
+      ...DECISION_TREE.asymmetric_ec.options.flatMap((option) => [option.label, option.answer!.reason]),
+    ].join("\n");
+
+    expect(reasons).not.toMatch(/acceptable until 2030|smaller keys, same security|Equivalent security to P-256/);
+    expect(DECISION_TREE.asymmetric_ec.options[0].answer!.reason).toMatch(/published baseline/);
+    expect(DECISION_TREE.asymmetric_ec.options[1].answer!.reason).toMatch(/nominal baseline/);
+  });
+
+  it("requires a complete recipient-encryption profile for new or uncertain deployments", () => {
+    const outcome = resolveAdvisorChoicePath(DECISION_TREE, ["start.13", "asymmetric.3"]).result!;
+    expect(outcome.kind).toBe("review");
+    expect(outcome.id).toBeNull();
+    if (outcome.kind !== "review") throw new Error("Expected recipient-encryption design review");
+    expect(outcome.nextSteps.join(" ")).toMatch(/confidentiality horizon/);
+    expect(outcome.nextSteps.join(" ")).toMatch(/recipient authentication/);
+    expect(outcome.nextSteps.join(" ")).toMatch(/raw KEM/);
+    expect(outcome.nextSteps.join(" ")).toMatch(/downgrade/);
+  });
+
+  it("preserves authentication and downgrade checks when recommending a PQ KEM", () => {
+    const outcome = resolveAdvisorChoicePath(DECISION_TREE, ["start.2", "kem.2", "kem_pq.1"]).result!;
+    expect(outcome.id).toBe("mlkem768");
+    expect(outcome.reason).toMatch(/does not by itself authenticate/);
+    expect(outcome.reason).toMatch(/downgrade handling/);
+
+    const review = resolveAdvisorChoicePath(DECISION_TREE, ["start.2", "kem.3"]).result!;
+    if (review.kind !== "review") throw new Error("Expected handshake design review");
+    expect(review.nextSteps.join(" ")).toMatch(/combiner, transcript binding, downgrade resistance/);
+  });
+
+  it("requires actual curve and implementation review for every threshold-signature outcome", () => {
+    const leaves = enumerateAdvisorLeafPaths(DECISION_TREE).filter((leaf) => leaf.result.category === "threshold_sig");
+    expect(leaves.length).toBe(4);
+    for (const { result } of leaves) {
+      expect(result.reason).toMatch(/curve/);
+      expect(result.reason).toMatch(/December 2026/);
+      expect(result.reason).toMatch(/post-quantum/);
+    }
   });
 });

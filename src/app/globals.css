@@ -764,6 +764,11 @@ h3 {
     border-color: var(--color-badge-green-border);
   }
 
+  .algoCard.algoCardAdvisorConditional {
+    background: var(--color-bg-warning);
+    border-color: var(--color-badge-yellow-border);
+  }
+
   .recordTop {
     display: flex;
     align-items: flex-start;
@@ -1442,3 +1447,49 @@ h3 {
     padding: 6px 10px !important;
   }
 }
+
+/* Dated advisories remain visible without replacing the algorithm's source record. */
+.globalAdvisoryBar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--color-badge-yellow-border);
+  background: var(--color-bg-warning);
+  color: var(--color-text-body);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+.globalAdvisoryBar a, .securityAdvisory a, .advisoryPage a {
+  color: var(--color-text-accent-bright);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.securityAdvisory {
+  margin: 1rem 0;
+  padding: 1rem;
+  border: 1px solid var(--color-badge-yellow-border);
+  border-radius: 8px;
+  background: var(--color-bg-warning);
+  color: var(--color-text-body);
+  font-size: 0.85rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.securityAdvisory > strong { color: var(--color-badge-yellow-text); }
+.securityAdvisory p { margin: 0.5rem 0; }
+.securityAdvisoryDate { font-size: 0.75rem; }
+.securityAdvisory summary { cursor: pointer; padding: 0.6rem 0; }
+.securityAdvisoryDetail { margin-top: 1rem; }
+.securityAdvisoryDetail h3 { font-size: 1rem; }
+.securityAdvisoryDetail ul { padding-left: 1.25rem; list-style: disc; }
+.securityAdvisoryDetail li { margin: 0.35rem 0; }
+.securityAdvisoryCompact { padding: 0.7rem; font-size: 0.75rem; margin: 0.7rem 0; }
+.advisoryPage { max-width: 960px; margin: 0 auto; padding: 2rem 1.25rem 4rem; color: var(--color-text-body); line-height: 1.75; }
+.advisoryPage h1 { font-size: clamp(1.75rem, 5vw, 2.5rem); color: var(--color-text-heading); margin: 1rem 0; }
+.advisoryPage h2 { font-size: 1.4rem; color: var(--color-text-heading); margin: 2rem 0 1rem; }
+.advisoryPage p { margin: 0.7rem 0; }
+.advisoryReviewList { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 1rem; }
+.advisoryReviewList article { border: 1px solid var(--color-border); border-radius: 8px; padding: 1rem; background: var(--color-bg-card); }
+.advisoryReviewList h3 { color: var(--color-text-heading); font-size: 1.1rem; }

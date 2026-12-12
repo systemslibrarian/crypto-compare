@@ -93,6 +93,12 @@ const AlgorithmBaseSchema = z.object({
   countryTag: z.string().optional(),
   sources: z.array(AlgorithmSourceSchema).optional(),
   lastReviewed: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD format").optional(),
+  advisoryContext: z.object({
+    advisoryIds: z.array(z.string().min(1)).min(1),
+    classification: z.enum(["migration-priority", "parameter-review", "interim-classical", "hybrid-review"]),
+    note: z.string().min(1),
+  }).optional(),
+  advisoryReviewedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   wrongChoiceConsequence: z.array(z.object({
     scenario: z.string().min(1),
     consequence: z.string().min(1),

@@ -100,46 +100,48 @@ export const MIGRATION_PATHS: MigrationPath[] = [
       "Do not mix up encrypt-then-MAC with MAC-then-encrypt during the transition. If you must support CBC during migration, ensure the MAC covers the ciphertext (not the plaintext) and is verified before any decryption occurs.",
   },
   {
+    // Preserve the route ID used by existing links; the destination is now profile-dependent.
     id: "rsa-to-ed25519",
     from: "RSA-2048 signatures",
-    to: "Ed25519",
-    priority: "medium",
+    to: "Supported PQ signing profile and verifier migration",
+    priority: "high",
     recommendation: "recommended",
-    fromAlgorithmId: "rsa_oaep_2048",
-    toAlgorithmId: "ed25519",
+    fromAlgorithmId: undefined,
+    toAlgorithmId: "mldsa65",
     whyMigrate:
-      "RSA-2048 provides ~112 bits of classical security — adequate until ~2030 per NIST guidance, but below modern minimums for new systems. Ed25519 provides 128-bit classical security with 64-byte signatures (vs. 256-byte RSA signatures), deterministic nonce generation (eliminating a major class of ECDSA bugs), and significantly faster signing and verification.",
+      "December 2026 guidance accelerates PQ migration. Replacing RSA with another classical signature does not deliver PQ authentication. Choose a supported ML-DSA or SLH-DSA signing profile according to verifier support, artifact lifetime, and applicable policy; the linked ML-DSA-65 entry is an example, not a universal parameter mandate.",
     riskOfStaying:
-      "RSA-2048 is not immediately broken, but new systems should not choose it. The key sizes are large, performance is slower than ECC, and there is no path to post-quantum safety (Shor's algorithm breaks all RSA key sizes). Organizations continuing to deploy RSA for new systems accumulate migration debt.",
+      "Long-lived signatures and trust anchors can outlast their classical assumptions. Older retirement dates are not a guarantee of safety until that date. The recent disclosures do not provide a new RSA attack cost or prove that Ed25519 is a safer replacement.",
     safeUpgradePath: [
-      "Generate new Ed25519 signing keys alongside existing RSA keys.",
-      "Implement algorithm agility: accept both RSA and Ed25519 signatures during the transition.",
-      "Sign new artifacts with Ed25519 (and optionally dual-sign with RSA for backward compatibility).",
-      "After downstream consumers have updated, stop accepting RSA-only signatures.",
+      "Inventory signing keys, trusted roots, downstream verifiers, supported formats, and the required verification lifetime.",
+      "Select a published signing and rollover profile supported by every required verifier. Deploy ML-DSA or SLH-DSA where that complete profile is supported.",
+      "Generate fresh keys and update verifier trust through an authenticated rollout. For a reviewed hybrid signature profile, enforce its required verification policy; accepting either signature does not provide the same assurance as requiring both.",
+      "Where PQ support is unavailable, document an interim classical profile permitted by the actual platform. P-384 or RSA at least 3072 bits are documented interim CA options in relevant guidance, not universal substitutes or PQ protection.",
+      "Test old and new verifiers, rejection of missing required signatures, rollback rules, and retirement of the old signing authority before enforcing the new profile.",
     ],
     migrationPitfall:
-      "Ed25519 uses a different key format than RSA. Do not attempt to 'convert' RSA keys to Ed25519 — generate fresh keys. Ensure your PKI and certificate issuance pipeline supports Ed25519 before migrating.",
+      "A key-size or algorithm swap does not migrate certificate chains, firmware roots, or verification policy. RSA-OAEP encryption is not an RSA signing profile. Never claim a hybrid KEM has upgraded signature authentication.",
   },
   {
     id: "x25519-to-hybrid",
     from: "X25519-only key exchange",
-    to: "X25519 + ML-KEM-768 hybrid",
-    priority: "medium",
+    to: "Supported hybrid key agreement, such as RFC 10024 TLS",
+    priority: "high",
     recommendation: "recommended",
     fromAlgorithmId: "curve25519",
     toAlgorithmId: "mlkem768",
     whyMigrate:
-      "X25519 is classically secure but provides zero post-quantum security. Shor's algorithm on a sufficiently large quantum computer would break all elliptic curve key exchange. The harvest-now-decrypt-later threat means data encrypted today under classical-only key exchange may be retroactively compromised.",
+      "Standalone X25519 is quantum-vulnerable and is now subject to additional unquantified uncertainty following the December 2026 disclosures. A supported robust hybrid profile adds an independent PQ component without treating the classical component as guaranteed secure.",
     riskOfStaying:
-      "Data exchanged today under X25519-only key agreement can be stored by adversaries and decrypted when quantum computers become available. For long-lived secrets (medical records, national security, legal communications), the risk window may already be relevant.",
+      "Recorded traffic can outlive the assumptions protecting its key exchange. Current migration guidance warrants action before a practical attack is public; the disclosures do not publish a new X25519 attack cost.",
     safeUpgradePath: [
-      "Deploy ML-KEM-768 alongside X25519 in a hybrid scheme: both key exchanges happen, shared secrets are concatenated and fed through HKDF.",
-      "For TLS: use hybrid key share extension (already supported in Chrome 124+, Firefox 132+, Cloudflare, AWS).",
-      "For application-layer protocols: combine X25519 and ML-KEM encapsulation, derive the session key via HKDF(X25519_ss || ML-KEM_ss).",
-      "Verify that the combiner is a proper KDF (HKDF) — never XOR shared secrets directly.",
+      "For TLS 1.3, enable a maintained implementation of RFC 10024 X25519MLKEM768 where peers support it; verify the negotiated group rather than relying only on configuration.",
+      "Follow the named profile's encoding, validation, shared-secret ordering, transcript binding, and key schedule. RFC 10024 places the ML-KEM secret before X25519; generic concatenation advice is not a protocol specification.",
+      "Set and test the required downgrade policy. When hybrid support is unavailable, current browser guidance prefers supported P-384 ECDHE as an interim classical fallback; keep its quantum vulnerability explicit.",
+      "For application-layer protocols, use their published migration profile and maintained implementation. Review authentication, key confirmation, identity binding, randomness, and key erasure separately.",
     ],
     migrationPitfall:
-      "The hybrid approach is additive — do not remove X25519. If ML-KEM's lattice assumptions break before quantum computers arrive, X25519 is your safety net. The hybrid scheme is secure if either assumption holds.",
+      "The one-secure-component objective depends on the reviewed construction and its implementation. A concern about X25519 alone does not establish a break of the complete hybrid, but hybrid key agreement does not upgrade certificate or peer authentication. Follow protocol guidance rather than dropping or replacing a component yourself.",
   },
   {
     id: "tls10-to-tls13",
@@ -155,7 +157,7 @@ export const MIGRATION_PATHS: MigrationPath[] = [
       "Active exploitation: TLS 1.0/1.1 downgrade attacks are practical. Compliance failure: PCI-DSS, HIPAA, FedRAMP all require TLS 1.2 minimum. Browser rejection: Chrome, Firefox, Safari, and Edge all refuse TLS 1.0/1.1 connections.",
     safeUpgradePath: [
       "Configure servers to offer TLS 1.3 as preferred, TLS 1.2 as fallback. Disable TLS 1.0 and 1.1 entirely.",
-      "Enable only forward-secret cipher suites: ECDHE + AES-256-GCM or ChaCha20-Poly1305.",
+      "For TLS 1.3, configure supported RFC 10024 hybrid groups and an explicit fallback policy separately from AES-GCM or ChaCha20-Poly1305 cipher suites. For any necessary classical fallback, assess supported P-384 ECDHE under current guidance.",
       "Test with SSL Labs or testssl.sh to verify no legacy protocol support remains.",
       "Monitor for client-side failures — extremely old clients may not support TLS 1.2/1.3, but these are vanishingly rare.",
     ],
@@ -165,20 +167,20 @@ export const MIGRATION_PATHS: MigrationPath[] = [
   {
     id: "static-rsa-to-ecdhe",
     from: "Static RSA key exchange",
-    to: "Forward-secret (ECDHE) via TLS 1.3",
+    to: "TLS 1.3 with supported hybrid ephemeral key agreement",
     priority: "high",
     recommendation: "recommended",
-    fromAlgorithmId: "rsa_oaep_2048",
-    toAlgorithmId: "curve25519",
+    fromAlgorithmId: undefined,
+    toAlgorithmId: "mlkem768",
     whyMigrate:
-      "Static RSA key exchange encrypts the pre-master secret with the server's RSA public key. If the server's private key is ever compromised — by theft, legal order, or vulnerability — every past session encrypted under that key can be decrypted retroactively. TLS 1.3 eliminates static RSA key exchange entirely, mandating ephemeral (EC)DHE.",
+      "Static RSA key exchange exposes recorded sessions if the long-term RSA key is later recovered. TLS 1.3 removes static RSA key transport; supported RFC 10024 hybrid ephemeral key agreement also addresses PQ migration. Do not confuse RSA key transport with RSA certificate signatures.",
     riskOfStaying:
       "Complete retroactive decryption of all recorded sessions if the server key is compromised. This is not theoretical — intelligence agencies and threat actors routinely record encrypted traffic for later decryption. The Heartbleed vulnerability (2014) demonstrated that server key compromise is a realistic threat.",
     safeUpgradePath: [
-      "Upgrade to TLS 1.3, which mandates forward-secret key exchange and does not support static RSA.",
+      "Upgrade to TLS 1.3 and select supported RFC 10024 hybrid ephemeral key agreement. TLS 1.3 alone is insufficient: PSK-only modes and classical groups have different guarantees.",
       "If stuck on TLS 1.2, disable RSA key exchange cipher suites and enable only ECDHE suites.",
-      "Prefer X25519 for the ECDHE key agreement — simpler, faster, fewer implementation pitfalls than P-256.",
-      "Deploy hybrid X25519 + ML-KEM-768 where TLS stack support is available for post-quantum readiness.",
+      "Where hybrid support is unavailable, assess supported P-384 ECDHE as an interim classical choice and record the remaining migration risk.",
+      "Verify negotiated groups and fallback behavior, and separately inventory CA keys and endpoint authentication under current platform guidance.",
     ],
     migrationPitfall:
       "Simply upgrading to TLS 1.2 is not sufficient — TLS 1.2 still supports static RSA key exchange by default. You must explicitly configure cipher suite preferences to exclude RSA key exchange and prefer ECDHE suites.",

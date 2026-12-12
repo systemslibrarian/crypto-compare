@@ -1,7 +1,28 @@
 import { test, expect } from "@playwright/test";
+import pkg from "../package.json";
 
 test.describe("crypto::compare core journeys", () => {
   for (const width of [1366, 390]) {
+    test(`current advisory is reachable and readable at ${width}px`, async ({ page, request }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      await page.getByRole("link", { name: "December 2026 advisory: accelerate PQ migration" }).click();
+      await expect(page.getByRole("heading", { name: "Current cryptography advisories", exact: true })).toBeVisible();
+      await expect(page.getByText(/Locally trusted private PKIs are excluded/)).toBeVisible();
+      await expect(page.getByText(/Planned enforcement: March 15, 2027, 00:00 UTC/)).toBeVisible();
+      expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
+
+      const response = await request.get("/data/security-advisories.json");
+      expect(response.ok()).toBeTruthy();
+      const exported = await response.json();
+      expect(exported.version).toBe(pkg.version);
+      const chrome = exported.data.advisories.find((entry: { id: string }) => entry.id === "chrome-p256-ca-2027-03");
+      expect(chrome.effectiveAt).toBe("2027-03-15T00:00:00Z");
+      expect(chrome.scope).toContain("P-256 leaf keys remain accepted");
+      expect(exported.data.algorithmContexts.p256.advisoryIds).toContain(chrome.id);
+      expect(exported.data.algorithmContexts.aes256gcm).toBeUndefined();
+    });
+
     test(`category details keep keyboard focus and reset disclosures at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.goto("/");

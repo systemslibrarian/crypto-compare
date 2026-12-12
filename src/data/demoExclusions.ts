@@ -3,7 +3,7 @@
  * each with the reason.
  *
  * This dataset attaches a demo to an ALGORITHM, and every algorithm key is a
- * full record whose content has to be correct. These five demonstrate
+ * full record whose content has to be correct. The entries below demonstrate
  * constructions this dataset holds no algorithm record for, and inventing one
  * to hang a demo on would mean publishing an algorithm record nobody has
  * reviewed. So they are excluded, by name, with a reason that can be read and
@@ -17,6 +17,8 @@
  * "missing from local".
  */
 export const DEMO_EXCLUSIONS: Record<string, string> = {
+  "crypto-lab-enclave-breach":
+    "Controlled-channel page-fault attacks on generic modular exponentiation and a login-counter model. No enclave or generic modular-exponentiation record exists here; the lab does not implement RSA-OAEP, ElGamal, or an ECC scheme.",
   "crypto-lab-lightweight-bench":
     "SIMON, SPECK, GIFT, SKINNY and PRINCE — none of the five has an algorithm entry in this dataset.",
   "crypto-lab-noisy-parity":
@@ -25,6 +27,8 @@ export const DEMO_EXCLUSIONS: Record<string, string> = {
     "ICAO 9303 Basic Access Control over Triple-DES — no 3DES algorithm entry in this dataset.",
   "crypto-lab-pseudorandom-code":
     "LDPC pseudorandom codes — no coding-theory algorithm entry in this dataset.",
+  "crypto-lab-puf-gate":
+    "Arbiter and XOR-arbiter PUF delay models with logistic-regression modeling attacks — no PUF algorithm entry exists here. SHA-256 generates reproducible fixtures; it is not the algorithm being taught or attacked.",
   "crypto-lab-tropical-exchange":
     "Key exchange over tropical algebra — no tropical-algebra algorithm entry in this dataset.",
 };

@@ -1,3 +1,4 @@
+import { ADVISORY_REVIEWED_AT, advisoryClassificationLabel, getAlgorithmAdvisoryContext } from "@/data/securityAdvisories";
 import type {
   Algorithm,
   AsymmetricAlgorithm,
@@ -63,7 +64,7 @@ function pqProfile(algorithm: KEMAlgorithm | SignatureAlgorithm): AssuranceProfi
   };
 }
 
-export function getAssuranceProfile(algorithm: Algorithm): AssuranceProfile {
+function getBaselineAssuranceProfile(algorithm: Algorithm): AssuranceProfile {
   if (algorithm.category === "symmetric") {
     const symmetric = algorithm as SymmetricAlgorithm;
     const authenticated = symmetric.tagSize !== null;
@@ -284,6 +285,20 @@ export function getAssuranceProfile(algorithm: Algorithm): AssuranceProfile {
       { label: "State compromise", value: csprng.catastrophicReseedRecovery ? "Recovery mechanism included" : "Recovery depends on fresh reseed" },
     ],
     caveat: "Internal state size is not output assurance. Entropy-source quality, fork behavior, prediction/backtracking resistance, request limits, and reseed policy determine the operational guarantee.",
+  };
+}
+
+export function getAssuranceProfile(algorithm: Algorithm): AssuranceProfile {
+  const profile = getBaselineAssuranceProfile(algorithm);
+  const context = getAlgorithmAdvisoryContext(algorithm.id);
+  if (!context) return profile;
+  return {
+    ...profile,
+    headline: `${profile.headline} · ${advisoryClassificationLabel(context.classification)}`,
+    metrics: profile.metrics.map((metric) => metric.label === "Classical estimate"
+      ? { label: "Published classical baseline", value: metric.value.replace("· exact", "· standards-based estimate") }
+      : metric),
+    caveat: `${profile.caveat} Advisory reviewed ${ADVISORY_REVIEWED_AT}: ${context.note} The public disclosures do not establish a replacement attack-cost estimate.`,
   };
 }
 

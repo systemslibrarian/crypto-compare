@@ -3,6 +3,9 @@
 import { useState } from "react";
 import { useCopiedFlag } from "@/lib/useCopiedFlag";
 import Link from "next/link";
+import { DATASET_VERSION } from "@/lib/datasetVersion";
+import { ADVISORY_REVIEWED_AT, SECURITY_ADVISORIES } from "@/data/securityAdvisories";
+import SecurityAdvisoryNotice from "@/components/SecurityAdvisoryNotice";
 
 type CheckItem = {
   id: string;
@@ -32,11 +35,12 @@ const SECTIONS: CheckSection[] = [
     title: "Algorithm Selection",
     icon: "🧮",
     items: [
-      { id: "as-1", label: "All algorithms are 'recommended' or 'acceptable' — no 'legacy' or 'avoid'", detail: "Use crypto::compare recommendation levels as a starting point. Legacy algorithms require a documented migration plan." },
+      { id: "as-1", label: "Algorithm choices account for current advisories and the actual use case", detail: "A recommendation badge or standards listing is not a security guarantee. Document compatibility exceptions, the risk owner, and the migration date; keep published attack estimates distinct from undisclosed-attack uncertainty." },
       { id: "as-2", label: "Symmetric encryption uses authenticated encryption (AEAD)", detail: "AES-256-GCM or XChaCha20-Poly1305. Never use ECB, CBC without MAC, or unauthenticated modes." },
       { id: "as-3", label: "Password storage uses memory-hard hashing (Argon2id, bcrypt, scrypt)", detail: "Never use SHA-256, MD5, or fast hashes for passwords. Tune cost parameters to ≥100ms per hash." },
-      { id: "as-4", label: "Post-quantum migration path is identified for public-key cryptography", detail: "Document which components use RSA/ECDSA/ECDH and plan hybrid or full PQ migration (ML-KEM, ML-DSA)." },
+      { id: "as-4", label: "Key establishment and signature authentication have separate PQ migration plans", detail: "Inventory public-key wrapping, handshake groups, identity signatures, certificate chains, firmware verification, and trust anchors. Record confidentiality and signature-verification lifetimes. A hybrid KEM does not upgrade authentication." },
       { id: "as-5", label: "Hash functions used for authentication use HMAC construction", detail: "Raw SHA-256 is vulnerable to length extension. Use HMAC-SHA-256 or KMAC256 for keyed authentication." },
+      { id: "as-6", label: "The chosen PQ/hybrid profile is supported by all peers and the applicable policy", detail: "Use maintained protocol implementations and their specified combiner, binding, and validation rules. Do not substitute a larger curve or remove a hybrid component without a reviewed, interoperable migration profile." },
     ],
   },
   {
@@ -46,8 +50,9 @@ const SECTIONS: CheckSection[] = [
       { id: "pd-1", label: "Nonces are never reused with the same key", detail: "AES-GCM nonce reuse is catastrophic. Use random nonces with XChaCha20 or counter-based nonces with strict monotonicity." },
       { id: "pd-2", label: "All ciphertext is authenticated before processing (encrypt-then-MAC or AEAD)", detail: "Decrypt-then-verify enables padding oracle attacks. AEAD modes handle this correctly by construction." },
       { id: "pd-3", label: "TLS 1.3 is the minimum for transport security", detail: "TLS 1.0/1.1 are deprecated. TLS 1.2 is acceptable with proper cipher suite selection. TLS 1.3 removes legacy modes." },
-      { id: "pd-4", label: "Certificate validation is enforced — no disabled hostname checks or self-signed exceptions in production", detail: "Disabling certificate validation defeats the purpose of TLS. Pin certificates or use CT logs for high-value connections." },
+      { id: "pd-4", label: "Certificate paths, hostname checks, and handshake signatures are validated", detail: "Inventory CA keys and leaf keys separately. Chrome's announced March 15, 2027 policy concerns P-256 CA keys in chains to the Chrome Root Store; current enforcement excludes leaf keys and locally trusted private PKI. Plan a supported provider transition and assess excluded contexts separately." },
       { id: "pd-5", label: "Timing-safe comparison is used for MAC verification and authentication tokens", detail: "Use constant-time comparison (e.g., hmac.compare_digest, crypto.timingSafeEqual). Variable-time comparison leaks secrets." },
+      { id: "pd-6", label: "Negotiation, downgrade handling, and key erasure match the security claim", detail: "Verify the actual negotiated group and fallback behavior. Forward secrecy and recovery after compromise require the protocol's lifecycle and fresh-secret assumptions; a KEM or KDF alone is insufficient." },
     ],
   },
   {
@@ -76,9 +81,9 @@ const SECTIONS: CheckSection[] = [
     title: "Compliance & Documentation",
     icon: "📋",
     items: [
-      { id: "cd-1", label: "Cryptographic inventory lists all algorithms, key sizes, and libraries in use", detail: "Maintain a living document. Include algorithm, key size, library, version, and purpose for each crypto operation." },
+      { id: "cd-1", label: "Cryptographic inventory lists parameters, protocols, dependencies, and owners", detail: "Record the curve or parameter set, operation, library/version, deployed protocol profile, trust chain, data lifetime, update mechanism, and responsible owner. Include hardware roots of trust and firmware-signing dependencies." },
       { id: "cd-2", label: "Compliance requirements are mapped to algorithm choices (FIPS, PCI, HIPAA, etc.)", detail: "FIPS 140-2/3 mandates specific NIST algorithms. PCI DSS requires strong cryptography. Document the mapping." },
-      { id: "cd-3", label: "Migration plan exists for deprecated algorithms", detail: "Before an algorithm reaches 'legacy' status, have a tested migration path. Include timeline, testing plan, and rollback procedure." },
+      { id: "cd-3", label: "Migration plans address active advisories as well as deprecated algorithms", detail: "Include a supported replacement profile, owner, deadline, interoperability tests, and a rollback plan that preserves the required security policy. Do not wait for a public attack demonstration before assessing migration priority." },
       { id: "cd-4", label: "Third-party integrations use secure cryptographic configurations", detail: "Verify that APIs, SDKs, and partner connections enforce strong TLS, proper authentication, and current algorithms." },
       { id: "cd-5", label: "Cryptographic design decisions are documented with rationale", detail: "Record why each algorithm was chosen, what alternatives were considered, and when the decision should be revisited." },
     ],
@@ -106,6 +111,8 @@ export default function ArchitectureChecklist() {
     lines.push("# Cryptographic Architecture Checklist");
     lines.push(`\nGenerated: ${new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}`);
     lines.push(`Progress: ${checkedCount}/${totalItems} items checked\n`);
+    lines.push(`Dataset: ${DATASET_VERSION}`);
+    lines.push(`Advisory reviewed: ${ADVISORY_REVIEWED_AT}\n`);
     for (const section of SECTIONS) {
       lines.push(`## ${section.icon} ${section.title}\n`);
       for (const item of section.items) {
@@ -117,6 +124,16 @@ export default function ArchitectureChecklist() {
     }
     lines.push("---");
     lines.push("Source: crypto::compare Architecture Checklist");
+    lines.push("\n## Current advisory sources\n");
+    for (const advisory of SECURITY_ADVISORIES) {
+      lines.push(`### ${advisory.title}`);
+      lines.push(`Reviewed: ${advisory.reviewedAt}`);
+      lines.push(advisory.summary);
+      lines.push(`Scope: ${advisory.scope}`);
+      lines.push(`Limitations: ${advisory.limitations}`);
+      for (const source of advisory.sources) lines.push(`- ${source.label}: ${source.url}`);
+      lines.push("");
+    }
     return lines.join("\n");
   }
 
@@ -147,6 +164,8 @@ export default function ArchitectureChecklist() {
       <p style={{ fontSize: "17px", color: "var(--color-text-secondary)", lineHeight: 1.7, margin: "0 0 16px" }}>
         Pre-deployment cryptographic architecture review. Check items as you verify them, then export the checklist for your records.
       </p>
+
+      <SecurityAdvisoryNotice compact />
 
       {/* Progress bar */}
       <div style={{ marginBottom: "24px" }}>

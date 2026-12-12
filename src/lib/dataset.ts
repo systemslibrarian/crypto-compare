@@ -1,5 +1,6 @@
 import { ALGORITHM_PROVENANCE } from "@/data/provenance";
 import { CATALOG_EVIDENCE } from "@/data/catalogEvidence";
+import { ADVISORY_REVIEWED_AT, getAlgorithmAdvisoryContext } from "@/data/securityAdvisories";
 import type { Algorithm } from "@/types/crypto";
 
 function deriveCountryTag(origin: string): string {
@@ -17,10 +18,13 @@ function deriveCountryTag(origin: string): string {
 export function withProvenance(algorithms: Algorithm[]): Algorithm[] {
   return algorithms.map((algorithm) => {
     const traced = ALGORITHM_PROVENANCE[algorithm.id];
+    const advisoryContext = getAlgorithmAdvisoryContext(algorithm.id);
     return {
       ...algorithm,
       sources: traced?.sources,
       lastReviewed: traced?.lastReviewed,
+      advisoryContext,
+      advisoryReviewedAt: advisoryContext ? ADVISORY_REVIEWED_AT : undefined,
       catalogEvidence: CATALOG_EVIDENCE[algorithm.id],
       countryTag: deriveCountryTag(algorithm.origin),
     };

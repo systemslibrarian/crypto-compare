@@ -7,6 +7,11 @@ export type DemoResource = {
 export const ALGORITHM_DEMOS: Record<string, DemoResource[]> = {
   aes256gcm: [
     {
+      title: "Boolean Function Bench",
+      url: "https://systemslibrarian.github.io/crypto-lab-boolean-bench/",
+      note: "Generates and measures the AES S-box: Walsh nonlinearity, differential uniformity, and algebraic degree beside bent, Gold, and weak examples. Teaches an AES component, not full AES-GCM encryption; a good S-box score does not establish cipher security.",
+    },
+    {
       title: "SAT Break",
       url: "https://systemslibrarian.github.io/crypto-lab-sat-break/",
       note: "Structural cryptanalysis contrast: a real CaDiCaL WASM solver enumerates keys fitting public pairs for an 8-bit toy SPN, with direct withheld checks and exhaustive-set comparison. Implements neither AES nor an attack on AES; caps and cancellations remain incomplete.",
@@ -948,6 +953,16 @@ export const ALGORITHM_DEMOS: Record<string, DemoResource[]> = {
   ],
   sha256: [
     {
+      title: "Verifiable Ballot",
+      url: "https://systemslibrarian.github.io/crypto-lab-verifiable-ballot/",
+      note: "A dedicated Fiat–Shamir attack compares SHA-256 challenges that omit or include the statement and election context. Both use SHA-256; the failure is missing transcript binding, not a collision or preimage attack on the hash.",
+    },
+    {
+      title: "Consensus Arena",
+      url: "https://systemslibrarian.github.io/crypto-lab-consensus-arena/",
+      note: "Mines and independently verifies toy proof-of-work blocks using real WebCrypto SHA-256, then explores double-spend, selfish-mining, and quorum models. Uses one SHA-256 over a text header and nonce, not Bitcoin's double-hash block format or a production consensus implementation.",
+    },
+    {
       title: "Key Mirror",
       url: "https://systemslibrarian.github.io/crypto-lab-key-mirror/",
       note: "Key transparency with a Merkle-tree append-only log and consistency/inclusion proofs for auditable key directories.",
@@ -1493,6 +1508,11 @@ export const ALGORITHM_DEMOS: Record<string, DemoResource[]> = {
     },
   ],
   elgamal: [
+    {
+      title: "Verifiable Ballot",
+      url: "https://systemslibrarian.github.io/crypto-lab-verifiable-ballot/",
+      note: "Exponential ElGamal in the RFC 5114 2048/256 finite-field subgroup: multiply encrypted 0/1 ballots, verify Chaum–Pedersen ballot and single-trustee tally proofs, then explore cast-or-audit and clash attacks. A teaching system, not a production election platform.",
+    },
     {
       title: "ElGamal Plain",
       url: "https://systemslibrarian.github.io/crypto-lab-elgamal-plain/",

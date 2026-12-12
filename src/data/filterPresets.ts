@@ -51,7 +51,7 @@ export const FILTER_PRESETS: readonly FilterPreset[] = [
     id: "reviewed-defaults",
     label: "Reviewed Defaults",
     icon: "🔒",
-    description: "Curated defaults backed by final standards or specifications",
+    description: "Current recommended defaults; review the intended protocol and December 2026 migration guidance",
     filters: { globalSearch: true, sortBy: "name", standardOnly: true, showDefaults: true },
   },
   {

@@ -10,6 +10,7 @@ Live URLs (replace with the deployed origin):
 
 - `https://crypto-compare.systemslibrarian.dev/data/index.json`
 - `https://crypto-compare.systemslibrarian.dev/data/algorithms.json`
+- `https://crypto-compare.systemslibrarian.dev/data/security-advisories.json`
 - `https://crypto-compare.systemslibrarian.dev/data/provenance.json`
 - `https://crypto-compare.systemslibrarian.dev/data/demo-resources.json`
 - `https://crypto-compare.systemslibrarian.dev/data/hybrid-patterns.json`
@@ -26,8 +27,9 @@ Every file uses the same wrapper:
 ```jsonc
 {
   "$schema": "https://crypto-compare.systemslibrarian.dev/data/schema/<name>.json",
-  "version": "1.1.0",          // semver of the dataset (package.json version)
-  "generatedAt": "2026-06-06T18:00:00.000Z",
+  "version": "1.3.0",          // semver of the dataset (package.json version)
+  "generatedAt": "2026-12-12T18:00:00.000Z",
+  "advisoryIndex": "security-advisories.json",
   "data": /* type-specific payload */
 }
 ```
@@ -85,3 +87,25 @@ Every algorithm in `provenance.json` should have at least one primary
 source (NIST FIPS/SP, IETF RFC, ISO/IEC standard, or IACR ePrint paper).
 See [data-sources.md](data-sources.md) for the list of upstream sources
 we track and the source-of-truth precedence we apply when they disagree.
+
+## Current advisories (v1.3.0)
+
+`security-advisories.json` contains `advisories` (dated primary-source guidance and
+scoped deployment policies) and `algorithmContexts` (explicit editorial review
+associations). Each advisory carries its evidence classification, publication and
+review dates, scope, action, limitations, source URLs, and any effective date.
+An association means review or migration guidance applies; it is not proof that
+an undisclosed attack breaks that algorithm.
+
+The algorithms export now uses the same enriched records as the application.
+Optional `advisoryContext` and `advisoryReviewedAt` fields travel with the existing
+source, `lastReviewed`, catalog-evidence, and country fields. The original
+`lastReviewed` remains the broader source-verification date; a targeted advisory
+does not reset it. Numeric strengths and formal standards status remain separate.
+
+Every envelope links to the advisory index. Consumers of migration, stack, and
+hybrid guidance should load this index alongside that guidance and retain the
+advisory context when copying or generating recommendations. Do not infer that a
+hybrid is broken from a review association on one component: evaluate the named
+protocol, combiner, authentication, and downgrade policy. Absence of an association
+is not a blanket assurance of safety.

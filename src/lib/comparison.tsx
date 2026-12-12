@@ -1,5 +1,7 @@
 import { RecommendationBadge, StandardizationBadge, formatBytes, recommendationText } from "@/components/ui";
 import { formatAssuranceForExport, getAssuranceProfile } from "@/lib/assurance";
+import SecurityAdvisoryNotice from "@/components/SecurityAdvisoryNotice";
+import { getAlgorithmAdvisories, getAlgorithmAdvisoryText } from "@/data/securityAdvisories";
 import type {
   Algorithm,
   AsymmetricAlgorithm,
@@ -144,6 +146,11 @@ export function buildRows(category: AlgorithmCategory, _advanced?: boolean): Com
     },
   });
   rows.push({ label: "Recommendation", render: (a) => <RecommendationBadge level={a.recommendation} />, exportText: (a) => recommendationText(a.recommendation) });
+  rows.push({
+    label: "Current Advisory",
+    render: (a) => getAlgorithmAdvisories(a.id).length ? <SecurityAdvisoryNotice algorithmId={a.id} /> : "No advisory associated with this record",
+    exportText: (a) => getAlgorithmAdvisoryText(a.id) || "No advisory associated with this record",
+  });
   rows.push({ label: "Justification", render: (a) => a.recommendationRationale ?? "—", exportText: (a) => a.recommendationRationale ?? "" });
   rows.push({ label: "Changes When", render: (a) => a.recommendationChangesWhen, exportText: (a) => a.recommendationChangesWhen });
   rows.push({ label: "Why Not This?", render: (a) => a.whyNotThis, exportText: (a) => a.whyNotThis });
@@ -283,11 +290,12 @@ export function exportToCSV(rows: ComparisonRow[], algos: Algorithm[]): string {
 }
 
 export function exportToMarkdown(rows: ComparisonRow[], algos: Algorithm[]): string {
-  const algoNames = algos.map((a) => a.name);
+  const cell = (text: string) => text.replace(/\|/g, "\\|").replace(/\r?\n/g, "<br>");
+  const algoNames = algos.map((a) => cell(a.name));
   const mdRows = [
     `| Property | ${algoNames.join(" | ")} |`,
     `| --- | ${algoNames.map(() => "---").join(" | ")} |`,
-    ...rows.map((r) => `| ${r.label} | ${algos.map((a) => r.exportText(a)).join(" | ")} |`),
+    ...rows.map((r) => `| ${cell(r.label)} | ${algos.map((a) => cell(r.exportText(a))).join(" | ")} |`),
   ];
   return mdRows.join("\n");
 }

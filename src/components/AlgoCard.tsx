@@ -5,6 +5,8 @@ import { CATEGORY_ACCENT } from "@/data/categories";
 import { IMPLEMENTATION_COUNTS } from "@/data/implementationCounts";
 import { getAssuranceProfile, type AssuranceProfile } from "@/lib/assurance";
 import type { Algorithm, AlgorithmCategory } from "@/types/crypto";
+import SecurityAdvisoryNotice from "@/components/SecurityAdvisoryNotice";
+import { getAlgorithmAdvisoryContext } from "@/data/securityAdvisories";
 
 const AlgoCardDetails = dynamic(() => import("@/components/AlgoCardDetails"), { ssr: false });
 
@@ -30,6 +32,7 @@ export default function AlgoCard({ algo, browsingCategory, selected, onToggle, f
   const implementationCount = IMPLEMENTATION_COUNTS[algo.id] ?? 0;
   const [detailOpen, setDetailOpen] = useState(false);
   const assurance = getAssuranceProfile(algo);
+  const hasAdvisory = Boolean(getAlgorithmAdvisoryContext(algo.id));
   const operationContext = algo.operationProfiles?.find((profile) => profile.category === browsingCategory);
 
   const metaBits: string[] = [algo.origin, algo.statusLabel];
@@ -41,14 +44,14 @@ export default function AlgoCard({ algo, browsingCategory, selected, onToggle, f
       id={`algo-${algo.id}`}
       aria-labelledby={`algo-${algo.id}-name`}
       data-selected={selected}
-      className={`algoCard${advisorPick ? " algoCardAdvisor" : ""}`}
-      style={{ borderLeft: `3px solid ${advisorPick ? "var(--color-badge-green-text)" : selected ? accent : `${accent}55`}` }}
+      className={`algoCard${advisorPick ? hasAdvisory ? " algoCardAdvisorConditional" : " algoCardAdvisor" : ""}`}
+      style={{ borderLeft: `3px solid ${advisorPick ? `var(--color-badge-${hasAdvisory ? "yellow" : "green"}-text)` : selected ? accent : `${accent}55`}` }}
     >
       <div className="recordTop">
         <div className="recordTitleWrap">
           <h3 id={`algo-${algo.id}-name`} className="recordName">{algo.name}</h3>
           <RecommendationBadge level={algo.recommendation} compact />
-          {advisorPick && <span className="badge badge--green">Advisor pick</span>}
+          {advisorPick && <span className={`badge badge--${hasAdvisory ? "yellow" : "green"}`}>{hasAdvisory ? "Conditional advisor choice" : "Advisor pick"}</span>}
           {operationContext && <span className="badge badge--blue">{operationContext.label}</span>}
         </div>
         <div className="recordActions">
@@ -84,6 +87,7 @@ export default function AlgoCard({ algo, browsingCategory, selected, onToggle, f
       </div>
 
       <p className="recordSummary">{algo.useCases}</p>
+      <SecurityAdvisoryNotice algorithmId={algo.id} compact />
 
       {(algo.recommendation === "legacy" || algo.recommendation === "avoid") && (
         <div className={`recordWarn${algo.recommendation === "avoid" ? " recordWarnCritical" : ""}`}>

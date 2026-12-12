@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { AlgorithmAdvisoryContext } from "@/data/securityAdvisories";
 
 export type AlgorithmCategory =
   | "symmetric"
@@ -138,6 +139,8 @@ export type AlgorithmBase = {
   countryTag?: string;
   sources?: AlgorithmSource[];
   lastReviewed?: string;
+  advisoryContext?: AlgorithmAdvisoryContext;
+  advisoryReviewedAt?: string;
   wrongChoiceConsequence?: {
     scenario: string;
     consequence: string;

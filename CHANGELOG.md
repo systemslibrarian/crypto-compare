@@ -6,6 +6,25 @@ This project follows [Keep a Changelog](https://keepachangelog.com/) conventions
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-12
+
+### Added
+- Dated December cryptography advisories with primary sources, explicit evidence and deployment scope, and parameter-specific review associations. A dedicated `/advisories` page and a site-wide notice make the guidance discoverable.
+- Advisory context in algorithm cards, clipboard summaries, comparison CSV/Markdown/JSON, advisor reports, and the static dataset API, including a new `security-advisories.json` index.
+- Targeted regression checks for defaults, policy scope, preserved baselines, and propagation to portable recommendations.
+
+### Changed
+- Standalone X25519 and Ed25519 are conditional compatibility choices rather than unconditional Reviewed Defaults; supported reviewed PQ/hybrid profiles are foregrounded for new deployments.
+- Replaced the universal RSA-to-Ed25519 signing migration with a verifier- and ecosystem-dependent migration, updated TLS/CA guidance, and separated key agreement from authentication.
+- Reviewed curve-dependent threshold, proof, commitment, OT, and MPC notes without declaring a blanket break. Existing numerical strengths and formal standards status are retained as published baselines.
+- Qualified hybrid guarantees by the actual protocol/combiner and corrected RFC 10024 profile details; unsupported profile/compliance claims are labeled appropriately.
+- Advisory review dates are separate from broader source-review dates. Major disclosures and policy changes trigger targeted review independently of age-based freshness checks.
+
+### Fixed
+- Corrected the ML-KEM-certificate/signature migration confusion and narrowed Chrome's P-256 CA enforcement to its announced public trust-chain scope, preserving private-PKI and current leaf-key exceptions.
+- Escaped multiline and pipe-delimited comparison text so advisories remain valid Markdown table cells.
+- Reconciled the release gate with five newer hub labs after reviewing their actual content: three new linked demos bring the mapped total to 262, and two documented exclusions cover topics outside this algorithm dataset. Regenerated the corresponding public counts and social card.
+
 ## [1.2.0] - 2026-10-09
 
 ### Added

@@ -6,6 +6,13 @@ import { RecommendationBadge, ReviewBadge, formatReviewDate } from "@/components
 import { IMPLEMENTATIONS, ECOSYSTEM_LABELS } from "@/data/implementations";
 import { getAssuranceProfile } from "@/lib/assurance";
 import { DATASET_VERSION } from "@/lib/datasetVersion";
+import SecurityAdvisoryNotice from "@/components/SecurityAdvisoryNotice";
+import {
+  ADVISORY_REVIEWED_AT,
+  SECURITY_ADVISORIES,
+  getAlgorithmAdvisoryContext,
+  getAlgorithmAdvisoryText,
+} from "@/data/securityAdvisories";
 import {
   ADVISOR_RULESET_VERSION,
   advisorOptionId,
@@ -105,8 +112,8 @@ export const DECISION_TREE: AdvisorRuleTree = {
   kem: {
     question: "What confidentiality horizon and compatibility constraint applies?",
     options: [
-      { label: "Classical-only compatibility with existing peers", answer: { algo: "Curve25519 / X25519", id: "curve25519", reason: "RFC 7748 X25519 is a mature classical key-agreement choice with compact keys and broad deployment. It is not post-quantum secure and should not be used alone for long-lived confidentiality at quantum risk.", category: "curve" } },
-      { label: "Protect long-lived data against future quantum attacks", next: "kem_pq" },
+      { label: "Classical-only compatibility with existing peers", answer: { algo: "Curve25519 / X25519", id: "curve25519", reason: "RFC 7748 X25519 remains a compatibility option for existing peers, subject to the December 2026 migration advisory. The disclosed mathematical weaknesses add urgency beyond the future quantum threat; their public details do not establish a new attack cost for X25519. Prefer a supported, reviewed post-quantum or hybrid protocol for new work. Do not use standalone X25519 for long-lived confidentiality at risk, and document the remaining classical dependency and migration plan.", category: "curve" } },
+      { label: "Protect long-lived data against future quantum attacks / plan a new deployment", next: "kem_pq" },
       {
         label: "The horizon is uncertain or I am designing a new handshake",
         answer: {
@@ -127,16 +134,16 @@ export const DECISION_TREE: AdvisorRuleTree = {
   kem_pq: {
     question: "What matters most?",
     options: [
-      { label: "Standardized general-purpose profile", answer: { algo: "ML-KEM-768 (Kyber)", id: "mlkem768", reason: "FIPS 203 standardizes ML-KEM-768 at NIST security category 3. Deploy it only through a reviewed protocol profile; transition deployments may require a specified classical/PQ hybrid.", category: "kem" } },
-      { label: "NIST security category 5 is required", answer: { algo: "ML-KEM-1024 (Kyber)", id: "mlkem1024", reason: "FIPS 203 standardizes ML-KEM-1024 at NIST security category 5. Its larger keys and ciphertexts are justified only when the higher category is an explicit requirement.", category: "kem" } },
+      { label: "Standardized general-purpose profile", answer: { algo: "ML-KEM-768 (Kyber)", id: "mlkem768", reason: "FIPS 203 standardizes ML-KEM-768 at NIST security category 3. Deploy it only through a reviewed protocol profile; transition deployments may require a specified classical/PQ hybrid. A KEM establishes a secret; it does not by itself authenticate the peer or replace certificate signatures. Review authentication and downgrade handling separately.", category: "kem" } },
+      { label: "NIST security category 5 is required", answer: { algo: "ML-KEM-1024 (Kyber)", id: "mlkem1024", reason: "FIPS 203 standardizes ML-KEM-1024 at NIST security category 5. Its larger keys and ciphertexts are justified when the higher category is required. Use a reviewed protocol profile and check peer authentication, downgrade resistance, and implementation support separately from key establishment.", category: "kem" } },
       { label: "Diversify away from module-lattice assumptions", answer: { algo: "HQC", id: "hqc", reason: "NIST selected the code-based HQC for standardization as a backup to ML-KEM, but the final standard is not yet published. Treat current deployments as experimental and track the final specification.", category: "kem" } },
     ],
   },
   sig: {
     question: "What verification horizon and compatibility constraint applies?",
     options: [
-      { label: "Classical-only compatibility with broad library support", answer: { algo: "Ed25519", id: "ed25519", reason: "RFC 8032 Ed25519 is a mature classical signature scheme with compact keys and signatures. It is not post-quantum secure, so do not use it alone when signatures must remain trustworthy after a quantum transition.", category: "curve" } },
-      { label: "Post-quantum verification is required", next: "sig_pq" },
+      { label: "Classical-only compatibility with broad library support", answer: { algo: "Ed25519", id: "ed25519", reason: "RFC 8032 Ed25519 is a compatibility option for existing verifiers, subject to the December 2026 migration advisory, which explicitly includes EdDSA in NSA's inventory guidance. Public disclosures do not establish a new attack cost for Ed25519. Prefer a supported post-quantum signature profile for new work; document key rotation and migration. It is not post-quantum secure, so do not rely on it alone when signatures must remain trustworthy through a quantum transition.", category: "curve" } },
+      { label: "Post-quantum verification is required / plan a new deployment", next: "sig_pq" },
       { label: "Prefer hash-based assumptions despite larger signatures", answer: { algo: "SLH-DSA (SPHINCS+)", id: "slh_dsa", reason: "FIPS 205 standardizes stateless hash-based signatures. The conservative assumption comes with much larger signatures and slower operations, so select a parameter set and implementation for the actual system constraints.", category: "signature" } },
       {
         label: "The horizon is uncertain or I need a hybrid signature format",
@@ -213,9 +220,9 @@ export const DECISION_TREE: AdvisorRuleTree = {
   zkp: {
     question: "What matters most?",
     options: [
-      { label: "Smallest proofs + fastest verification", answer: { algo: "Groth16 (zk-SNARK)", id: "groth16", reason: "~200 bytes proofs. ~3ms verify. Per-circuit trusted setup. NOT PQ-safe.", category: "zkp" } },
+      { label: "Small proofs with pairing-based verification", answer: { algo: "Groth16 (zk-SNARK)", id: "groth16", reason: "Groth16 uses a circuit-specific trusted setup and pairing-based verification. Proof size and security depend on the chosen curve and parameters. The December 2026 guidance calls for reviewing pairing dependencies; this does not establish a break of every Groth16 deployment. Inventory the actual curve, setup, proof system, and verifier before choosing it. It is not post-quantum secure.", category: "zkp" } },
       { label: "No trusted setup + PQ-safe", answer: { algo: "zk-STARK", id: "zk_stark", reason: "Transparent (no trusted setup). PQ-safe. Larger proofs (~50-200 KB). Only needs hash security.", category: "zkp" } },
-      { label: "Universal setup (reusable across circuits)", answer: { algo: "PLONK (zk-SNARK)", id: "plonk", reason: "Universal and updatable trusted setup. Foundation for many L2 rollups. NOT PQ-safe.", category: "zkp" } },
+      { label: "Universal setup (reusable across circuits)", answer: { algo: "PLONK (zk-SNARK)", id: "plonk", reason: "The original PLONK construction uses a universal, updatable setup and pairing-based polynomial commitments. Review the actual commitment scheme, curve, setup, and verifier under the December 2026 guidance; implementations called PLONK can use different backends. This catalog entry is not post-quantum secure, and the family name alone does not establish an implementation's security.", category: "zkp" } },
     ],
   },
   mpc: {
@@ -255,24 +262,39 @@ export const DECISION_TREE: AdvisorRuleTree = {
     ],
   },
   asymmetric: {
-    question: "Do you need legacy RSA compatibility, or can you use modern EC?",
+    question: "Which recipient-encryption profile must you interoperate with?",
     options: [
       { label: "Need RSA for legacy system compatibility", next: "asymmetric_rsa" },
-      { label: "Modern elliptic curve (smaller keys, same security)", next: "asymmetric_ec" },
+      { label: "An existing ECIES or SM2 profile", next: "asymmetric_ec" },
+      {
+        label: "A new deployment or an uncertain profile",
+        answer: {
+          kind: "review",
+          algo: "Security review required",
+          id: null,
+          reason: "Recipient encryption requires a complete reviewed protocol, not a standalone public-key primitive. The December 2026 disclosures strengthen the need to plan post-quantum migration now, while the affected algorithms and revised attack costs remain undisclosed.",
+          category: "asymmetric",
+          nextSteps: [
+            "Define the confidentiality horizon, recipient authentication, peer support, and compliance requirements.",
+            "Choose a published post-quantum or hybrid KEM plus authenticated-encryption profile supported by the actual software stack; do not use a raw KEM as message encryption.",
+            "Review the combiner, context and transcript binding, downgrade behavior, key rotation, and recovery process before deployment.",
+          ],
+        },
+      },
     ],
   },
   asymmetric_rsa: {
     question: "What's your minimum key size?",
     options: [
-      { label: "2048-bit (legacy compat, acceptable until 2030)", answer: { algo: "RSA-OAEP-2048", id: "rsa_oaep_2048", reason: "NIST SP 800-56B / RFC 8017. 112-bit classical security. Acceptable until 2030 NIST deprecation. OAEP padding mandatory.", category: "asymmetric" } },
-      { label: "4096-bit (higher classical security margin)", answer: { algo: "RSA-OAEP-4096", id: "rsa_oaep_4096", reason: "~140-bit classical security. Still 0 PQ security — Shor's algorithm breaks any RSA key size. Use ML-KEM for new designs.", category: "asymmetric" } },
+      { label: "2048-bit (required by existing peers)", answer: { algo: "RSA-OAEP-2048", id: "rsa_oaep_2048", reason: "RSA-2048 has a published classical estimate of about 112 bits under the established factoring model. That estimate is not a guarantee through 2030: NIST announced an accelerated migration review in December 2026. Retain only for a documented compatibility constraint and migration plan, use the required OAEP profile through a vetted library, and avoid long-lived confidentiality on classical-only encryption.", category: "asymmetric" } },
+      { label: "4096-bit (higher published classical estimate)", answer: { algo: "RSA-OAEP-4096", id: "rsa_oaep_4096", reason: "RSA-4096's approximately 140-bit classical estimate is an interpolation under established factoring models, not a newly measured security margin or a post-quantum guarantee. Use only within a reviewed compatibility profile and migration plan. For new recipient encryption, choose a supported post-quantum or hybrid KEM plus authenticated-encryption protocol; a raw KEM is not message encryption.", category: "asymmetric" } },
     ],
   },
   asymmetric_ec: {
     question: "Which regional standard applies?",
     options: [
-      { label: "International / NIST (P-256)", answer: { algo: "ECIES (P-256)", id: "ecies_p256", reason: "ANSI X9.63 / ISO 18033-2. 128-bit classical security. Smaller keys than RSA. Not PQ-safe.", category: "asymmetric" } },
-      { label: "Chinese government compliance (SM2)", answer: { algo: "SM2 Encryption", id: "sm2_enc", reason: "GB/T 32918 / ISO 14888-3. Required for Chinese PKI. Equivalent security to P-256. Not PQ-safe.", category: "asymmetric" } },
+      { label: "Existing ECIES profile using P-256", answer: { algo: "ECIES (P-256)", id: "ecies_p256", reason: "ECIES is a family of integrated encryption profiles; the curve, KDF, authenticated-encryption construction, encoding, and validation rules must match the recipient. P-256's approximately 128-bit classical value is an established published baseline, not confirmation of its current margin after the December 2026 disclosures. Treat this as a conditional compatibility choice with urgent migration review, not a default for new encryption or long-lived confidentiality. It is not post-quantum secure.", category: "asymmetric" } },
+      { label: "A deployment that specifically requires SM2 encryption", answer: { algo: "SM2 Encryption", id: "sm2_enc", reason: "Use the exact SM2 encryption specification and compliance profile required by the deployment. Its approximately 128-bit classical value is the nominal baseline for its specified curve under established attacks; it does not prove equivalent current security to P-256 or establish immunity to the December 2026 disclosures. Review this classical curve dependency and a compatible migration path. It is not post-quantum secure.", category: "asymmetric" } },
     ],
   },
   steganography: {
@@ -292,16 +314,16 @@ export const DECISION_TREE: AdvisorRuleTree = {
   threshold_sig: {
     question: "Which signature type do you need?",
     options: [
-      { label: "Schnorr / EdDSA (CFRG specification)", answer: { algo: "FROST", id: "frost", reason: "RFC 9591 specifies two-round threshold Schnorr signatures. It is a CFRG/IRTF Informational RFC, not an Internet Standards Track standard; deployment still needs protocol and implementation review.", category: "threshold_sig" } },
+      { label: "Schnorr / EdDSA (CFRG specification)", answer: { algo: "FROST", id: "frost", reason: "RFC 9591 specifies two-round threshold Schnorr signatures in a CFRG/IRTF Informational RFC. Security depends on the selected ciphersuite and curve; threshold sharing does not remove that dependency or make signatures post-quantum secure. Review the actual parameters, nonce handling, participants, and implementation under the December 2026 migration guidance. A concern about one curve is not proof that every FROST ciphersuite is broken.", category: "threshold_sig" } },
       { label: "ECDSA (compatible with Ethereum / Bitcoin chains)", next: "threshold_ecdsa" },
-      { label: "BLS (needs non-interactive aggregation for large sets)", answer: { algo: "BLS Threshold", id: "bls_threshold", reason: "Boneh et al. 2004. Non-interactive aggregation. O(1) verification for large validator sets. Ethereum 2.0 PoS uses this.", category: "threshold_sig" } },
+      { label: "BLS (needs threshold signing with compact signatures)", answer: { algo: "BLS Threshold", id: "bls_threshold", reason: "Threshold BLS depends on the selected pairing-friendly curve, group, hash-to-curve rules, and distributed key generation protocol. NSA's December 2026 inventory guidance includes pairing-based cryptography, which warrants parameter and deployment review; it is not a published break of all BLS constructions. Threshold signing and ordinary signature aggregation are distinct, and neither removes the underlying curve dependency or provides post-quantum security.", category: "threshold_sig" } },
     ],
   },
   threshold_ecdsa: {
-    question: "Is this a new deployment or is cutting-edge round efficiency worth the research risk?",
+    question: "Which threshold ECDSA protocol is supported by your reviewed implementation?",
     options: [
-      { label: "Production deployment (use established scheme)", answer: { algo: "GG20", id: "gg20", reason: "Gennaro & Goldfeder 2020. Most widely deployed threshold ECDSA. Compatible with Ethereum/Bitcoin. Fireblocks, Coinbase, and major custody solutions use GG20 variants.", category: "threshold_sig" } },
-      { label: "Research / next-generation (3 rounds, very recent)", answer: { algo: "DKLS23", id: "dkls23", reason: "Doerner et al. 2023. Three-round threshold ECDSA. Improves GG20 round complexity. IEEE S&P 2024. Too new for production.", category: "threshold_sig" } },
+      { label: "GG20-based implementation", answer: { algo: "GG20", id: "gg20", reason: "GG20 is a threshold ECDSA protocol whose security depends on the exact curve, auxiliary parameters, proof checks, and implementation. Review the chosen deployment and known implementation advisories before use. Threshold shares do not protect the public signing key from a break of its underlying curve or provide post-quantum security; apply the December 2026 migration guidance to the actual parameters.", category: "threshold_sig" } },
+      { label: "DKLS23-based implementation", answer: { algo: "DKLS23", id: "dkls23", reason: "DKLS23 is a threshold ECDSA protocol with different round and preprocessing tradeoffs. Review the selected curve, OT implementation, proof checks, and current library security advisories. Its protocol name or reduced round count does not establish a stronger curve security margin. Threshold signing is not post-quantum secure, and December 2026 migration review must cover the actual deployment.", category: "threshold_sig" } },
     ],
   },
   csprng: {
@@ -341,6 +363,37 @@ export function buildAdvisorPermalink(choiceIds: string[]): string {
   return url.toString();
 }
 
+function reviewNeedsAdvisory(result: AdvisorOutcome): boolean {
+  return result.kind === "review" && ["kem", "signature", "asymmetric", "threshold_sig", "zkp"].includes(result.category);
+}
+
+function advisorOutcomeHeading(result: AdvisorOutcome): string {
+  if (result.kind === "review") return "Security review required";
+  const context = getAlgorithmAdvisoryContext(result.id);
+  if (context?.classification === "parameter-review") return "Parameter review required";
+  if (context?.classification === "hybrid-review") return "Conditional profile — review advisory";
+  if (context) return "Conditional compatibility choice";
+  return "Recommended profile";
+}
+
+function advisorAdvisoryText(result: AdvisorOutcome): string {
+  if (result.id) return getAlgorithmAdvisoryText(result.id);
+  if (!reviewNeedsAdvisory(result)) return "";
+  return SECURITY_ADVISORIES.map((advisory) => [
+    `### ${advisory.title}`,
+    "",
+    `**Published**: ${advisory.publishedAt}; **Reviewed**: ${advisory.reviewedAt}`,
+    ...(advisory.effectiveAt ? [`**Effective**: ${advisory.effectiveAt}`] : []),
+    `**Evidence**: ${advisory.evidence}`,
+    `**Summary**: ${advisory.summary}`,
+    `**Scope**: ${advisory.scope}`,
+    `**Action**: ${advisory.action}`,
+    `**Limitations**: ${advisory.limitations}`,
+    "",
+    ...advisory.sources.map((source) => `- [${source.label}](${source.url})`),
+  ].join("\n")).join("\n\n");
+}
+
 export function buildJustificationReport(
   result: AdvisorOutcome,
   history: AdvisorDecisionStep[],
@@ -360,6 +413,7 @@ export function buildJustificationReport(
   lines.push(`**Tool**: crypto::compare (${ADVISOR_BASE_URL})`);
   lines.push(`**Dataset**: ${DATASET_VERSION}`);
   lines.push(`**Ruleset**: ${ADVISOR_RULESET_VERSION}`);
+  lines.push(`**Advisory Review**: ${ADVISORY_REVIEWED_AT}`);
   if (choiceIds.length > 0) {
     lines.push(`**Decision ID**: ${choiceIds.join("/")}`);
     lines.push(`**Permalink**: ${buildAdvisorPermalink(choiceIds)}`);
@@ -392,12 +446,20 @@ export function buildJustificationReport(
   }
   lines.push("");
 
-  lines.push(result.kind === "review" ? "## Review Required" : "## Recommendation");
+  lines.push(`## ${advisorOutcomeHeading(result)}`);
   lines.push("");
   lines.push(`**${result.kind === "review" ? "Outcome" : "Algorithm"}**: ${result.algo}`);
   lines.push(`**Category**: ${result.category}`);
   lines.push(`**Wizard Reasoning**: ${result.reason}`);
   lines.push("");
+
+  const advisoryText = advisorAdvisoryText(result);
+  if (advisoryText) {
+    lines.push("## Current Security Advisory");
+    lines.push("");
+    lines.push(advisoryText);
+    lines.push("");
+  }
 
   if (result.kind === "review") {
     lines.push("## Required Next Steps");
@@ -412,7 +474,8 @@ export function buildJustificationReport(
     lines.push("");
     lines.push(`| Field | Value |`);
     lines.push(`| --- | --- |`);
-    lines.push(`| Recommendation Level | ${algo.recommendation} |`);
+    lines.push(`| Selection Status | ${advisorOutcomeHeading(result)} |`);
+    lines.push(`| Dataset Recommendation Level | ${algo.recommendation} |`);
     lines.push(`| Rationale | ${algo.recommendationRationale} |`);
     lines.push(`| Changes When | ${algo.recommendationChangesWhen} |`);
     lines.push(`| Why Not This? | ${algo.whyNotThis} |`);
@@ -450,7 +513,7 @@ export function buildJustificationReport(
 
   lines.push("## Disclaimer");
   lines.push("");
-  lines.push("This report is generated from static data and reflects published cryptanalysis as of the review date above. It is not a substitute for professional cryptographic engineering review. Security estimates are time-bound and may change with new research.");
+  lines.push("This report is generated from versioned data. Algorithm provenance dates and the separately dated security advisories identify what was reviewed. Published security estimates are conditional on their stated attack models; an advisory is not a new numerical security estimate or proof that every construction in its scope is broken. Review the complete protocol, implementation, authentication, and migration requirements before deployment.");
   lines.push("");
 
   return lines.join("\n");
@@ -660,9 +723,13 @@ function ResultBlock({
   const [copied, markCopied] = useCopiedFlag();
   const impls = result.id ? IMPLEMENTATIONS.filter((i) => i.algorithmId === result.id) : [];
   const ecosystems = Array.from(new Set(impls.map((i) => i.ecosystem)));
+  const advisoryContext = result.id ? getAlgorithmAdvisoryContext(result.id) : undefined;
+  const isConditional = result.kind === "review" || Boolean(advisoryContext);
+  const outcomeColor = isConditional ? "var(--color-badge-yellow-text)" : "var(--color-badge-green-text)";
+  const outcomeBorder = isConditional ? "var(--color-badge-yellow-border)" : "var(--color-badge-green-border)";
 
   const trustBadges: { label: string; color: string }[] = [];
-  if (resultAlgo?.maturity) trustBadges.push({ label: resultAlgo.maturity, color: resultAlgo.maturity === "mature" ? "var(--color-badge-green-text, #5ce65c)" : resultAlgo.maturity === "established" ? "var(--color-badge-blue-text, #6cb6ff)" : "var(--color-badge-yellow-text, #e6c85c)" });
+  if (resultAlgo?.maturity) trustBadges.push({ label: resultAlgo.maturity, color: isConditional ? "var(--color-text-secondary)" : resultAlgo.maturity === "mature" ? "var(--color-badge-green-text, #5ce65c)" : resultAlgo.maturity === "established" ? "var(--color-badge-blue-text, #6cb6ff)" : "var(--color-badge-yellow-text, #e6c85c)" });
   if (resultAlgo?.catalogEvidence?.standardization.bodies.length) {
     trustBadges.push({
       label: `${resultAlgo.catalogEvidence.standardization.bodies.join("/")} · ${resultAlgo.catalogEvidence.standardization.stage}`,
@@ -683,11 +750,11 @@ function ResultBlock({
 
   return (
     <div role="status" aria-live="polite">
-      <div style={{ fontSize: "13px", color: "var(--color-badge-green-text)", fontWeight: 700, marginBottom: "8px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
-        {result.kind === "review" ? "Security review required" : "Recommended profile"}
+      <div style={{ fontSize: "13px", color: outcomeColor, fontWeight: 700, marginBottom: "8px", textTransform: "uppercase", letterSpacing: "0.5px" }}>
+        {advisorOutcomeHeading(result)}
       </div>
-      <div style={{ background: "var(--color-bg-card)", border: "1px solid var(--color-badge-green-border)", borderRadius: "10px", padding: "18px 20px" }}>
-        <div style={{ fontSize: "22px", fontWeight: 700, color: "var(--color-badge-green-text)", fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace", marginBottom: "4px" }}>
+      <div style={{ background: "var(--color-bg-card)", border: `1px solid ${outcomeBorder}`, borderRadius: "10px", padding: "18px 20px" }}>
+        <div style={{ fontSize: "22px", fontWeight: 700, color: outcomeColor, fontFamily: "var(--font-jetbrains-mono), 'JetBrains Mono', monospace", marginBottom: "4px" }}>
           → {result.algo}
         </div>
         {trustBadges.length > 0 && (
@@ -703,6 +770,10 @@ function ResultBlock({
           <div style={{ fontSize: "11px", fontWeight: 700, color: "var(--color-text-accent-bright)", textTransform: "uppercase", letterSpacing: "0.4px", marginBottom: "4px" }}>Justification</div>
           <div style={{ fontSize: "15px", color: "var(--color-text-body)", lineHeight: 1.75 }}>{result.reason}</div>
         </div>
+
+        {(advisoryContext || reviewNeedsAdvisory(result)) && (
+          <SecurityAdvisoryNotice algorithmId={result.id ?? undefined} />
+        )}
 
         {result.kind === "review" && (
           <div style={{ marginBottom: "14px" }}>
@@ -734,8 +805,10 @@ function ResultBlock({
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: "8px", marginBottom: "14px" }}>
             {resultAlgo && (
               <div style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-border)", borderRadius: "8px", padding: "10px 12px" }}>
-                <div style={{ fontSize: "11px", color: "var(--color-text-accent-bright)", textTransform: "uppercase", letterSpacing: "0.4px", fontWeight: 700, marginBottom: "6px" }}>Recommendation</div>
-                <RecommendationBadge level={resultAlgo.recommendation} />
+                <div style={{ fontSize: "11px", color: "var(--color-text-accent-bright)", textTransform: "uppercase", letterSpacing: "0.4px", fontWeight: 700, marginBottom: "6px" }}>Selection status</div>
+                {advisoryContext
+                  ? <span style={{ color: "var(--color-badge-yellow-text)", fontSize: "13px", fontWeight: 700 }}>{advisorOutcomeHeading(result)}</span>
+                  : <RecommendationBadge level={resultAlgo.recommendation} />}
               </div>
             )}
             <div style={{ background: "var(--color-bg-surface)", border: "1px solid var(--color-border)", borderRadius: "8px", padding: "10px 12px" }}>

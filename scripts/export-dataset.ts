@@ -25,6 +25,8 @@ import { MIGRATION_PATHS } from "../src/data/migrations";
 import { CRYPTO_STACKS } from "../src/data/stacks";
 import { IMPLEMENTATIONS } from "../src/data/implementations";
 import { RESOURCES } from "../src/data/resources";
+import { SECURITY_ADVISORIES, ALGORITHM_ADVISORY_CONTEXT } from "../src/data/securityAdvisories";
+import { withProvenance } from "../src/lib/dataset";
 import pkg from "../package.json";
 
 const outputDir = join(process.cwd(), "public", "data");
@@ -37,6 +39,7 @@ type Envelope<T> = {
   $schema: string;
   version: string;
   generatedAt: string;
+  advisoryIndex: string;
   data: T;
 };
 
@@ -45,6 +48,7 @@ function envelope<T>(schemaName: string, data: T): Envelope<T> {
     $schema: `https://crypto-compare.systemslibrarian.dev/data/schema/${schemaName}.json`,
     version: datasetVersion,
     generatedAt,
+    advisoryIndex: "security-advisories.json",
     data,
   };
 }
@@ -57,7 +61,8 @@ function emit(filename: string, body: unknown): void {
 
 console.log(`Exporting dataset v${datasetVersion} to public/data/`);
 
-emit("algorithms.json", envelope("algorithms", ALGORITHMS));
+emit("algorithms.json", envelope("algorithms", withProvenance(ALGORITHMS)));
+emit("security-advisories.json", envelope("security-advisories", { advisories: SECURITY_ADVISORIES, algorithmContexts: ALGORITHM_ADVISORY_CONTEXT }));
 emit("provenance.json", envelope("provenance", ALGORITHM_PROVENANCE));
 emit("demo-resources.json", envelope("demo-resources", ALGORITHM_DEMOS));
 emit("hybrid-patterns.json", envelope("hybrid-patterns", HYBRID_PATTERNS));
@@ -72,6 +77,7 @@ emit(
   envelope("index", {
     files: [
       "algorithms.json",
+      "security-advisories.json",
       "provenance.json",
       "demo-resources.json",
       "hybrid-patterns.json",
@@ -83,6 +89,7 @@ emit(
     ],
     counts: {
       algorithms: ALGORITHMS.length,
+      advisories: SECURITY_ADVISORIES.length,
       provenanceEntries: Object.keys(ALGORITHM_PROVENANCE).length,
       hybridPatterns: HYBRID_PATTERNS.length,
       categories: CATEGORIES.length,

@@ -3,6 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useCopiedFlag } from "@/lib/useCopiedFlag";
+import { DATASET_VERSION } from "@/lib/datasetVersion";
+import { ALGORITHM_PROVENANCE } from "@/data/provenance";
+import { ADVISORY_REVIEWED_AT, getAlgorithmAdvisoryText } from "@/data/securityAdvisories";
+import SecurityAdvisoryNotice from "@/components/SecurityAdvisoryNotice";
 
 type SafeDefault = {
   id: string;
@@ -11,6 +15,9 @@ type SafeDefault = {
   secondary: string;
   algorithmId: string;
   secondaryAlgorithmId?: string;
+  advisoryAlgorithmId?: string;
+  href?: string;
+  sources?: { label: string; url: string }[];
   why: string;
   whenNotAppropriate: string;
   commonMistakes: string[];
@@ -53,62 +60,71 @@ const SAFE_DEFAULTS: SafeDefault[] = [
   {
     id: "authenticated-messaging",
     useCase: "Authenticated messaging",
-    recommendation: "XChaCha20-Poly1305 + X25519 + HKDF",
-    secondary: "—",
-    algorithmId: "xchacha20poly",
-    why: "The 192-bit nonce of XChaCha20-Poly1305 makes random nonce generation safe even at extremely high message volumes, eliminating the most common AEAD failure mode. Combined with X25519 key agreement and HKDF key derivation, this forms the basis of modern secure messaging stacks like libsodium's sealed box construction.",
-    whenNotAppropriate: "When regulatory requirements mandate NIST-approved algorithms exclusively. When hardware AES acceleration is available and the nonce management discipline is strong — AES-256-GCM may be faster.",
+    recommendation: "Maintained messaging protocol with PQ/hybrid key establishment",
+    secondary: "Verify identity authentication and ratchet coverage separately",
+    algorithmId: "mlkem768",
+    secondaryAlgorithmId: "mldsa65",
+    advisoryAlgorithmId: "curve25519",
+    href: "/migrate",
+    sources: [{ label: "Signal PQXDH specification", url: "https://signal.org/docs/specifications/pqxdh/" }],
+    why: "Use a maintained implementation of a published messaging protocol with supported post-quantum or hybrid key establishment. Its authentication, transcript binding, key schedule, ratchet, and downgrade policy must work together. A list of AEAD, curve, and KDF primitives does not define authenticated messaging; a PQ KEM also does not replace identity authentication.",
+    whenNotAppropriate: "If peers lack a compatible profile, document a temporary interoperability exception and migration date. A custom combination of primitives is not a substitute for a reviewed protocol. Check whether identity signatures and each ratchet stage retain classical dependencies.",
     commonMistakes: [
-      "Using the same key pair for both encryption and signing — key separation is essential.",
-      "Skipping HKDF and using the raw X25519 shared secret directly as the encryption key — the shared secret is not uniformly distributed.",
-      "Not implementing a ratcheting mechanism for ongoing conversations — a single compromised key exposes the entire message history.",
+      "Assuming hybrid key establishment alone prevents impersonation — verify the peer's identity and the protocol's authentication dependencies.",
+      "Inventing a KEM combiner or altering a protocol's key schedule, transcript binding, or downgrade checks.",
+      "Claiming forward secrecy or recovery after compromise from HKDF alone — these depend on key erasure and the protocol's fresh-secret ratchet design.",
     ],
     wrongChoiceConsequence: "Using static RSA encryption without forward secrecy means a single key compromise decrypts all past messages. Using unauthenticated encryption allows an attacker to modify messages undetected.",
   },
   {
     id: "web-api-transport",
     useCase: "Web / API transport",
-    recommendation: "TLS 1.3",
-    secondary: "—",
-    algorithmId: "chacha20poly",
-    why: "TLS 1.3 eliminates legacy negotiation weaknesses, mandates forward secrecy, removes all known-weak cipher suites, and reduces handshake latency to a single round trip. It is the only version of TLS that should be deployed for new systems.",
-    whenNotAppropriate: "When communicating with legacy systems that genuinely cannot upgrade beyond TLS 1.2 — but this should be treated as technical debt, not a design choice.",
+    recommendation: "TLS 1.3 with supported PQ/hybrid key exchange",
+    secondary: "Certificate-chain authentication requires its own migration review",
+    algorithmId: "mlkem768",
+    advisoryAlgorithmId: "p256",
+    href: "/migrate",
+    sources: [{ label: "RFC 8446 — TLS 1.3", url: "https://www.rfc-editor.org/rfc/rfc8446" }],
+    why: "Use a maintained TLS implementation and its supported PQ/hybrid profile; verify the negotiated group and fallback policy. Hybrid key exchange protects key establishment under the profile's assumptions, while certificate-chain validation and handshake signatures provide authentication. Assess both independently.",
+    whenNotAppropriate: "Where peers cannot negotiate the required profile, record the compatibility exception and migration plan. Chrome's announced March 15, 2027 change concerns ECDSA P-256 CA keys in chains to the Chrome Root Store; current enforcement excludes leaf keys and locally trusted private PKI. Those exclusions are not security endorsements.",
     commonMistakes: [
       "Disabling certificate validation in development and forgetting to re-enable it — turns TLS into theater.",
       "Allowing TLS 1.0/1.1 fallback for 'compatibility' — this reopens downgrade attacks that TLS 1.3 was designed to eliminate.",
-      "Using self-signed certificates in production without certificate pinning — enables trivial MITM attacks.",
+      "Checking only the leaf certificate — inventory intermediate and root CA keys as well as handshake signatures and negotiated key exchange.",
     ],
     wrongChoiceConsequence: "Using TLS 1.0/1.1 exposes connections to BEAST, POODLE, and Lucky13 attacks. Using no transport encryption at all exposes every byte to any network observer.",
   },
   {
     id: "digital-signatures",
     useCase: "Digital signatures",
-    recommendation: "Ed25519",
-    secondary: "ML-DSA-65 for PQ planning",
-    algorithmId: "ed25519",
-    secondaryAlgorithmId: "mldsa65",
-    why: "Ed25519 provides strong signatures with deterministic nonce generation (avoiding failures caused by weak random ECDSA nonces), compact 64-byte signatures, and a mature ecosystem. For post-quantum planning, FIPS 204 assigns ML-DSA-65 to NIST security category 3; that category is not an exact bit-strength claim.",
-    whenNotAppropriate: "When NIST P-256 ECDSA is mandated by regulatory compliance (FIPS 186-5). When signature size is the absolute priority and the system can handle the complexity of FALCON.",
+    recommendation: "ML-DSA or SLH-DSA in a supported signature profile",
+    secondary: "Classical signatures: compatibility exception with a migration plan",
+    algorithmId: "mldsa65",
+    secondaryAlgorithmId: "slh_dsa",
+    advisoryAlgorithmId: "ed25519",
+    why: "For new systems, prefer an application-supported PQ signature profile and a vetted implementation. ML-DSA-65 is NIST security category 3, not an exact bit-strength claim; SLH-DSA offers a hash-based alternative with different size and performance costs. Retaining Ed25519 or ECDSA for compatibility requires an explicit risk decision in light of the December advisory, not an unconditional default.",
+    whenNotAppropriate: "If verifiers, certificate formats, HSMs, or validation requirements do not support the selected profile, obtain a reviewed transition plan. FIPS 186-5 specifies several signature choices; it does not universally mandate P-256. P-384 or RSA-3072 may be interim choices only where the applicable policy and ecosystem support them; neither is post-quantum secure.",
     commonMistakes: [
       "Using ECDSA with a random nonce generator instead of deterministic nonces (RFC 6979) — a single weak nonce leaks the private key.",
       "Verifying signatures without checking the public key is from a trusted source — signatures prove the signer had the key, not that the signer is who you think.",
-      "Mixing Ed25519 and Ed25519ph (prehashed) contexts — they produce different signatures for the same message.",
+      "Adding two signatures without a specified verification policy — a hybrid assurance claim requires the profile's binding and verification rules, including both checks where required.",
     ],
     wrongChoiceConsequence: "Using RSA-1024 for signatures provides only ~80 bits of security, which is below modern minimums. Using ECDSA with poor nonce generation has led to real-world private key recovery (PlayStation 3 hack, Bitcoin wallet thefts).",
   },
   {
     id: "key-exchange",
     useCase: "Key exchange",
-    recommendation: "X25519",
-    secondary: "ML-KEM-768 hybrid for PQ planning",
-    algorithmId: "curve25519",
-    secondaryAlgorithmId: "mlkem768",
-    why: "X25519 is a safe-by-default Diffie-Hellman function on Curve25519, designed to resist implementation errors. For post-quantum readiness, ML-KEM-768 (NIST FIPS 203) can be combined in a hybrid scheme where the shared secrets are concatenated and fed through HKDF — already deployed in Chrome and Firefox TLS 1.3.",
-    whenNotAppropriate: "When the system must interoperate with infrastructure that only supports P-256 ECDH. When NIST curve compliance is a hard requirement.",
+    recommendation: "ML-KEM in a supported, reviewed protocol profile",
+    secondary: "Use the protocol's specified hybrid where supported",
+    algorithmId: "mlkem768",
+    secondaryAlgorithmId: "curve25519",
+    advisoryAlgorithmId: "curve25519",
+    why: "Prioritize a vetted ML-KEM implementation within a supported protocol, including an established hybrid profile where appropriate. A robust hybrid can retain key-establishment protection when one component fails, under its stated combiner and protocol assumptions. The peer authentication mechanism must be assessed separately. Standalone X25519 is now a compatibility exception requiring review and a migration plan.",
+    whenNotAppropriate: "When the peer, protocol, hardware, or applicable policy does not support the profile, use a reviewed transition plan. Do not replace a negotiated group, invent a combiner, or switch every curve to P-384 without checking protocol support. Larger classical curves remain quantum-vulnerable.",
     commonMistakes: [
       "Using the raw X25519 shared secret without running it through a KDF like HKDF — the output is not uniformly distributed.",
-      "Implementing hybrid key exchange by XORing shared secrets instead of using a proper KDF combiner — XOR does not provide the required security reduction.",
-      "Not validating the received public key (though X25519 is designed to be safe against most invalid-point attacks, this matters for other curves).",
+      "Replacing the protocol's specified KEM combiner with a homemade concatenation, XOR, or KDF recipe.",
+      "Treating a hybrid KEM as proof of authentication or forward secrecy — both depend on the complete protocol and key lifecycle.",
     ],
     wrongChoiceConsequence: "Using static RSA key exchange provides no forward secrecy — a server key compromise decrypts all past sessions. Every classical-only key exchange is vulnerable to future quantum attack via Shor's algorithm.",
   },
@@ -172,9 +188,21 @@ function CopyButton({ text }: { text: string }) {
 
 function DefaultCard({ item }: { item: SafeDefault }) {
   const [expanded, setExpanded] = useState(false);
+  const sourceIds = [item.algorithmId, item.secondaryAlgorithmId, item.advisoryAlgorithmId]
+    .filter((id): id is string => Boolean(id));
+  const provenance = sourceIds.map((id) => ALGORITHM_PROVENANCE[id]).filter(Boolean);
+  const sources = Array.from(new Map([
+    ...provenance.flatMap((entry) => entry.sources),
+    ...(item.sources ?? []),
+  ].map((source) => [source.url, source])).values());
+  const reviewDates = Array.from(new Set(provenance.map((entry) => entry.lastReviewed))).join(", ");
+  const advisoryText = getAlgorithmAdvisoryText(item.advisoryAlgorithmId ?? item.algorithmId);
 
   const markdownSummary = [
     `## ${item.useCase}`,
+    `**Dataset**: ${DATASET_VERSION}`,
+    `**Advisory reviewed**: ${ADVISORY_REVIEWED_AT}`,
+    `**Algorithm source review dates**: ${reviewDates || "Not recorded"}`,
     `**Recommendation**: ${item.recommendation}`,
     item.secondary !== "—" ? `**Secondary**: ${item.secondary}` : "",
     "",
@@ -186,6 +214,12 @@ function DefaultCard({ item }: { item: SafeDefault }) {
     ...item.commonMistakes.map((m) => `- ${m}`),
     "",
     `**Wrong choice consequence**: ${item.wrongChoiceConsequence}`,
+    "",
+    "### Current advisory",
+    advisoryText || "No December curve advisory is attached to this primitive. Review any public-key dependencies in the complete protocol separately.",
+    "",
+    "### Sources",
+    ...sources.map((source) => `- ${source.label}: ${source.url}`),
   ]
     .filter(Boolean)
     .join("\n");
@@ -235,7 +269,7 @@ function DefaultCard({ item }: { item: SafeDefault }) {
         }}
       >
         <Link
-          href={`/?sel=${item.algorithmId}&from=advisor`}
+          href={item.href ?? `/?sel=${item.algorithmId}&from=advisor`}
           style={{
             display: "inline-flex",
             alignItems: "center",
@@ -286,6 +320,8 @@ function DefaultCard({ item }: { item: SafeDefault }) {
         </strong>
         {item.why}
       </div>
+
+      {item.advisoryAlgorithmId && <SecurityAdvisoryNotice algorithmId={item.advisoryAlgorithmId} compact />}
 
       <button
         type="button"
@@ -370,6 +406,21 @@ function DefaultCard({ item }: { item: SafeDefault }) {
               {item.commonMistakes.map((m) => (
                 <li key={m} style={{ marginBottom: "6px" }}>
                   {m}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div style={{ marginBottom: "14px", color: "var(--color-text-muted)" }}>
+            <p style={{ margin: "0 0 6px" }}>
+              Dataset {DATASET_VERSION} · Advisory reviewed {ADVISORY_REVIEWED_AT} · Algorithm source reviews: {reviewDates || "not recorded"}
+            </p>
+            <ul style={{ margin: 0, paddingLeft: "20px" }}>
+              {sources.map((source) => (
+                <li key={source.url}>
+                  <a href={source.url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--color-text-link)" }}>
+                    {source.label}
+                  </a>
                 </li>
               ))}
             </ul>
@@ -520,8 +571,8 @@ export default function SafeDefaultsView() {
                 lineHeight: 1.7,
               }}
             >
-              Conservative recommendations for the most common cryptographic
-              decisions. Send this page to any engineer.
+              Starting points for common cryptographic decisions, subject to
+              protocol support, current advisories, and the system&apos;s threat model.
             </p>
             <p
               style={{
@@ -531,11 +582,12 @@ export default function SafeDefaultsView() {
                 lineHeight: 1.6,
               }}
             >
-              Each recommendation links to its full entry in the algorithm
-              browser. Click any algorithm badge for details, sources, and
-              comparisons.
+              Each recommendation links to an algorithm entry or migration guide.
+              Public-key migration includes authentication as well as key exchange.
             </p>
           </section>
+
+          <SecurityAdvisoryNotice compact />
 
           <section
             aria-label="Safe default recommendations"

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import "./globals.css";
 import { OG_ALGORITHM_LABEL, OG_CATEGORY_LABEL, OG_IMAGE_ALT } from "@/lib/siteStats";
 
@@ -122,6 +123,10 @@ export default function RootLayout({
             }),
           }}
         />
+        <aside className="globalAdvisoryBar" aria-label="Cryptography advisory">
+          <Link href="/advisories" prefetch={false} className="focusRing">December 2026 advisory: accelerate PQ migration</Link>
+          <span>Reviewed December 12 · published estimates and deployment advice are separate.</span>
+        </aside>
         {children}
       </body>
     </html>
