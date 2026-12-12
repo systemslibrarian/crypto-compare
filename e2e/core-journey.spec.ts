@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { readFile } from "node:fs/promises";
 import pkg from "../package.json";
 
 test.describe("crypto::compare core journeys", () => {
@@ -84,6 +85,31 @@ test.describe("crypto::compare core journeys", () => {
 
     await page.getByRole("button", { name: "Compare — add ChaCha20-Poly1305 to comparison" }).click();
     await expect(page.getByRole("button", { name: "Compare 2 selected algorithms" })).toBeVisible();
+  });
+
+  test("curve advisories remain visible and survive downloaded comparison reports", async ({ page }) => {
+    await page.goto("/?cat=curve");
+    const p256 = page.getByRole("article", { name: "P-256", exact: true });
+    await expect(p256.getByText(/Review P-256 ECDH and ECDSA deployments/)).toBeVisible();
+    await p256.getByRole("button", { name: "Compare — add P-256 to comparison" }).click();
+    await page.getByRole("button", { name: "Compare — add P-384 to comparison" }).click();
+    await page.getByRole("button", { name: "Compare 2 selected algorithms" }).click();
+    const dialog = page.getByRole("dialog", { name: /Comparison/ });
+    await dialog.getByText("Read scope, actions, and primary sources", { exact: true }).first().click();
+    await expect(dialog.getByText(/Locally trusted private PKIs are excluded/).first()).toBeVisible();
+
+    for (const [label, extension] of [["CSV", "csv"], ["MD", "md"], ["JSON", "json"]]) {
+      const downloaded = page.waitForEvent("download");
+      await dialog.getByRole("button", { name: label, exact: true }).click();
+      const download = await downloaded;
+      expect(download.suggestedFilename()).toBe(`comparison.${extension}`);
+      const path = await download.path();
+      expect(path).not.toBeNull();
+      const content = await readFile(path!, "utf8");
+      expect(content).toContain("Current Advisory");
+      expect(content).toContain("P-256 leaf keys remain accepted");
+      expect(content).toContain("2027-03-15T00:00:00Z");
+    }
   });
 
   test("loads keyboard help only when the visitor requests it", async ({ page }) => {

@@ -31,5 +31,25 @@ const nextConfig = {
 	env: {
 		NEXT_PUBLIC_BASE_PATH: basePath,
 	},
+	webpack(config, { dev, isServer }) {
+		if (!dev && !isServer && config.optimization?.splitChunks) {
+			// The reference view needs these shared sources and display helpers
+			// together. Keep one cacheable bundle as the advisory registry grows.
+			const splitChunks = config.optimization.splitChunks;
+			splitChunks.cacheGroups = {
+				...splitChunks.cacheGroups,
+				referenceContext: {
+					name: "reference-context",
+					test: /[\\/]src[\\/](?:data[\\/](?:provenance|securityAdvisories|catalogEvidence)|lib[\\/]assurance|components[\\/]ui)\.[jt]sx?$/,
+					chunks: "all",
+					minChunks: 2,
+					priority: 20,
+					enforce: true,
+					reuseExistingChunk: true,
+				},
+			};
+		}
+		return config;
+	},
 };
 export default nextConfig;
