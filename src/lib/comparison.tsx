@@ -256,6 +256,25 @@ export function buildRows(category: AlgorithmCategory, _advanced?: boolean): Com
     render: (a) => <span style={{ color: "#93a4bb", fontSize: "13px" }}>{a.lastReviewed ?? "Not reviewed"}</span>,
     exportText: (a) => formatReviewDate(a.lastReviewed),
   });
+  if (category === "kem" || category === "signature") {
+    // Compare the design independently of the parameter set or recommendation.
+    const structure = (a: Algorithm): string => {
+      switch (a.id) {
+        case "frodokem": return "Plain LWE · matrix without polynomial ring structure";
+        case "falcon512": return "NTRU lattice · polynomial ring";
+        case "smaug_t":
+        case "haetae": return "Module lattice · polynomial ring";
+        case "mlkem512":
+        case "mlkem768":
+        case "mlkem1024":
+        case "mldsa44":
+        case "mldsa65":
+        case "mldsa87": return "Module lattice · polynomial ring of degree 256";
+        default: return a.family;
+      }
+    };
+    rows.push({ label: "Mathematical structure", render: structure, exportText: structure });
+  }
   rows.push({
     label: "Assumptions",
     render: (a) => a.assumptions,
