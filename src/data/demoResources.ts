@@ -787,6 +787,11 @@ export const ALGORITHM_DEMOS: Record<string, DemoResource[]> = {
       url: "https://systemslibrarian.github.io/crypto-lab-lattice-ibe/",
       note: "Maps identity bytes to a lattice syndrome, samples a trapdoor preimage and runs GPV dual-LWE bit encryption, then breaks a deliberately tiny profile. Plain-LWE identity-based encryption, not a KEM.",
     },
+    {
+      title: "Circuit Gate",
+      url: "https://systemslibrarian.github.io/crypto-lab-circuit-gate/",
+      note: "Compare two uses of LWE. A toy attribute-based encryption scheme evaluates a circuit policy while noise grows with depth. FrodoKEM uses plain LWE for key encapsulation.",
+    },
   ],
   bike: [
     {
@@ -1824,6 +1829,11 @@ export const ALGORITHM_DEMOS: Record<string, DemoResource[]> = {
       title: "Signature Gate",
       url: "https://systemslibrarian.github.io/crypto-lab-confirmer-signatures/",
       note: "Challenges real BLS12-381 confirmation proofs, then compares a one-message designated-verifier proof that either the branch witness or its verifier can make.",
+    },
+    {
+      title: "Predicate Gate",
+      url: "https://systemslibrarian.github.io/crypto-lab-predicate-gate/",
+      note: "Uses BLS12-381 pairings to test whether an encrypted attribute vector has zero inner product with a key vector. Compare this hidden-attribute test with Attribute Gate.",
     },
   ],
   bn254: [
