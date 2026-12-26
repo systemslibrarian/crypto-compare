@@ -391,6 +391,7 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
   },
   argon2_kdf: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"RFC 9106 publication stream and Informational status.","sourceUrls":["https://www.rfc-editor.org/rfc/rfc9106"]},
     sources: [
       { label: "RFC 9106", url: "https://www.rfc-editor.org/rfc/rfc9106", note: "Defines Argon2 and its memory-hard parameter and variant guidance.", kind: "standard", supports: ["specification", "standardization", "security", "performance"], locator: "Sections 3, 4, and 7" },
     ],
@@ -456,6 +457,7 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
   // ─── Password Hashing ───────────────────────────────────────────
   argon2id: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"RFC 9106 publication stream and Informational status.","sourceUrls":["https://www.rfc-editor.org/rfc/rfc9106"]},
     sources: [
       { label: "RFC 9106", url: "https://www.rfc-editor.org/rfc/rfc9106", note: "Primary specification and parameter guidance for Argon2id.", kind: "standard", supports: ["specification", "standardization", "security", "performance"], locator: "Sections 3, 4, and 7" },
       { label: "OWASP Password Storage", url: "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html", note: "Deployment-focused tuning recommendations.", kind: "deployment", supports: ["deployment", "implementation"] },

@@ -23,7 +23,7 @@ const CATEGORIES: CategorySection[] = [
     color: "var(--color-accent-blue-label)",
     libs: [
       { name: "libsodium", url: "https://doc.libsodium.org/secret-key_cryptography/aead/chacha20-poly1305/xchacha20-poly1305_construction", note: "XChaCha20-Poly1305 offers a large nonce space and high-level APIs. It still requires a unique nonce for each message under a key." },
-      { name: "BoringSSL", note: "Google's hardened OpenSSL fork. Powers Chrome, Android, Cloudflare, and AWS-LC. Includes AES-GCM with hardware acceleration." },
+      { name: "BoringSSL", url: "https://github.com/google/boringssl/blob/main/README.md", note: "Used by Chrome and Android. Direct third-party integration requires tracking upstream changes; BoringSSL does not promise API/ABI stability." },
       { name: "Go crypto/cipher and golang.org/x/crypto/chacha20poly1305", url: "https://pkg.go.dev/golang.org/x/crypto/chacha20poly1305", note: "crypto/cipher supplies AES-GCM; the separate x/crypto package supplies ChaCha20-Poly1305 and XChaCha20-Poly1305." },
       { name: "ring (Rust)", note: "Minimal, correctness-focused. Backs rustls (the Rust TLS library). AES-GCM and ChaCha20-Poly1305." },
       { name: "Web Crypto API", note: "Built into all modern browsers. Provides AES-GCM and AES-CBC. No external dependency needed for client-side web apps." },
@@ -76,7 +76,7 @@ const CATEGORIES: CategorySection[] = [
     color: "var(--color-badge-yellow-text)",
     libs: [
       { name: "libsodium", note: "Its generic-hash API uses BLAKE2b. Performance and security strength depend on the platform and selected output length." },
-      { name: "OpenSSL / BoringSSL", note: "SHA-256, SHA-384, SHA-512, SHA-3. Hardware-accelerated on modern CPUs (SHA-NI extension)." },
+      { name: "OpenSSL / BoringSSL", note: "Available digest algorithms and hardware acceleration depend on the library version, selected digest and target architecture." },
       { name: "Go crypto/sha256, crypto/sha3", note: "Standard library SHA-2 and SHA-3 families. Constant-time, hardware-accelerated where available." },
       { name: "ring (Rust)", note: "SHA-256, SHA-384, SHA-512. Correctness-focused, suitable for TLS and certificate verification." },
       { name: "Web Crypto API", note: "SHA-256, SHA-384, SHA-512 in the browser. No external dependency required." },
@@ -128,8 +128,8 @@ const CATEGORIES: CategorySection[] = [
     title: "MACs (Message Authentication Codes)",
     color: "var(--color-badge-purple-text)",
     libs: [
-      { name: "libsodium", note: "Poly1305 (with ChaCha20 as AEAD) and HMAC-SHA-512-256. Poly1305 is a one-time authenticator — always used within an AEAD construction." },
-      { name: "OpenSSL / BoringSSL", note: "HMAC-SHA-256, HMAC-SHA-384, HMAC-SHA-512, KMAC (SHA-3-based). HMAC is the workhorse MAC for most protocols." },
+      { name: "libsodium", url: "https://doc.libsodium.org/advanced/poly1305", note: "Provides AEAD and MAC APIs, including HMAC-SHA-512-256 and Poly1305. Prefer its AEAD APIs; standalone Poly1305 requires a fresh one-time key per message." },
+      { name: "OpenSSL / BoringSSL", url: "https://docs.openssl.org/3.5/man7/EVP_MAC-KMAC/", note: "Both provide HMAC-SHA-256/384/512. OpenSSL also provides KMAC through its EVP_MAC API." },
       { name: "Go crypto/hmac", note: "Standard library HMAC with any hash function. Includes constant-time comparison via crypto/subtle." },
       { name: "ring (Rust)", note: "HMAC-SHA-256/384/512. Used in rustls and other Rust crypto infrastructure." },
     ],

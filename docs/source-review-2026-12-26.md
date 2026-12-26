@@ -3,7 +3,7 @@
 ## Scope and date semantics
 
 Dataset v1.4.0 contains 100 algorithm records. This update records scoped checks for
-46 records and an upstream API/documentation review of all 58 implementation mappings.
+48 records and an upstream API/documentation review of all 58 implementation mappings.
 The scope of each algorithm check and its exact source URLs travel with that record
 in `sourceReview`. The broader September 17, 2026 `lastReviewed` baseline is retained.
 

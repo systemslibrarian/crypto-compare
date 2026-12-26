@@ -38,7 +38,7 @@ export const ALGORITHMS: Algorithm[] = [
     reductionQuality:"Provable Poly1305 MAC; ChaCha20 assumed hardness",
     performance:"~2-4 cycles/byte software",
     notes:"ARX design avoids key-dependent lookup tables, but Poly1305 arithmetic and tag comparison still require a vetted constant-time implementation. Often preferred without hardware AES acceleration.",
-    maturity:"mature", standardization:"ietf", pqRelevance:"pq-ready"
+    maturity:"mature", pqRelevance:"pq-ready"
   },
   { id:"xchacha20poly", name:"XChaCha20-Poly1305", category:"symmetric", family:"ChaCha", origin:"🇺🇸 United States",
     originDetail:"Daniel J. Bernstein. Extended nonce variant.",
@@ -178,7 +178,7 @@ export const ALGORITHMS: Algorithm[] = [
     reductionQuality:"Proven secure under AES PRP + POLYVAL universal hash assumption",
     performance:"~2 cycles/byte with AES-NI (slightly slower than GCM due to SIV construction)",
     notes:"Misuse-resistant: nonce reuse only reveals plaintext equality, never catastrophic key/auth compromise. Supported by Google Tink; not its documented default AEAD. RFC 8452.",
-    maturity:"established", standardization:"ietf", pqRelevance:"pq-ready"
+    maturity:"established", pqRelevance:"pq-ready"
   },
 
   // ═══════════════════════════════════════
@@ -201,7 +201,7 @@ export const ALGORITHMS: Algorithm[] = [
     reductionQuality:"Heuristic security from ECDLP hardness in a rigid prime-order curve with implementation-friendly formulas",
     performance:"Excellent software performance with ubiquitous constant-time implementations and 32-byte public keys",
     notes:"Compatibility use requires a migration review. Prefer the supported RFC 10024 X25519MLKEM768 TLS profile where available; its hybrid key agreement does not make certificate authentication post-quantum.",
-    maturity:"mature", standardization:"ietf", pqRelevance:"pq-vulnerable"
+    maturity:"mature", pqRelevance:"pq-vulnerable"
   },
   { id:"ed25519", name:"Ed25519", category:"curve", operationProfiles:[{category:"signature",label:"Signature",publicKeySize:32,signatureSize:64}], family:"Twisted Edwards", origin:"🇺🇸 United States",
     originDetail:"Bernstein, Duif, Lange, Schwabe & Yang, 2011. Standardized in RFC 8032 as EdDSA over Edwards25519.",
@@ -220,7 +220,7 @@ export const ALGORITHMS: Algorithm[] = [
     reductionQuality:"Security tracks ECDLP hardness; complete formulas reduce implementation hazards but do not change the quantum story",
     performance:"Fast signing and verification with compact 32-byte public keys and 64-byte signatures",
     notes:"Retain only where compatibility requires a classical signature while a supported migration is planned. Review firmware, software-update, SSH, manifest, and threshold-signature verification dependencies separately.",
-    maturity:"mature", standardization:"ietf", pqRelevance:"pq-vulnerable"
+    maturity:"mature", pqRelevance:"pq-vulnerable"
   },
   { id:"p256", name:"P-256", category:"curve", family:"Short Weierstrass", origin:"🇺🇸 United States",
     originDetail:"NIST prime curve secp256r1 / prime256v1. Specified in NIST SP 800-186 and FIPS 186-5.",
@@ -448,7 +448,7 @@ export const ALGORITHMS: Algorithm[] = [
     recommendation:"recommended",
     recommendationRationale:"Selected by NIST on March 11, 2025 as an additional code-based KEM. A final FIPS remains forthcoming. The displayed HQC-1 encoding follows specification v5.1 dated November 9, 2026; check version compatibility before integrating an implementation.",
     recommendationChangesWhen:"Downgrade if a subexponential decoding algorithm for quasi-cyclic codes is found. Treat as fully standardized once the HQC FIPS is published.",
-    whyNotThis:"No published FIPS yet (selected 2025, standard forthcoming). 2-5x larger keys and ciphertexts than ML-KEM, slower operations. Use ML-KEM as primary KEM; reserve HQC for assumption diversity in hybrid deployments.",
+    whyNotThis:"No published FIPS yet (selected 2025, standard forthcoming). Public keys and ciphertexts are larger than the ML-KEM encodings listed here; exact overhead depends on the compared parameter sets. Use ML-KEM as primary KEM; reserve HQC for assumption diversity in hybrid deployments.",
     assumptions:"Security relies on hardness of decisional quasi-cyclic syndrome decoding. Larger key and ciphertext sizes than ML-KEM. Constant-time implementation is critical — the round-4 reference code had a 'Divide and Surrender' timing leak (patched 2024).",
     estimationMethodology:{classicalBasis:"conservative",quantumBasis:"conservative",classicalNote:"Information set decoding lower bound on quasi-cyclic codes",quantumNote:"Quantum ISD analysis on quasi-cyclic codes"},
     publicKeySize:2241, ciphertextSize:4433, sharedSecretSize:256,
@@ -729,7 +729,7 @@ export const ALGORITHMS: Algorithm[] = [
     reductionQuality:"Based on ChaCha permutation",
     performance:"~1-3 cycles/byte (faster than SHA-256 in software)",
     notes:"Built-in keyed hashing and personalization. Inside Argon2.",
-    maturity:"mature", standardization:"ietf", pqRelevance:"pq-ready"
+    maturity:"mature", pqRelevance:"pq-ready"
   },
   { id:"blake3", name:"BLAKE3", category:"hash", family:"BLAKE", origin:"🇺🇸/🇨🇭 International",
     originDetail:"O'Connor, Aumasson (CH), Neves (PT), Wilcox-O'Hearn.",
@@ -824,7 +824,7 @@ export const ALGORITHMS: Algorithm[] = [
   { id:"argon2_kdf", name:"Argon2 (KDF mode)", category:"kdf", family:"Memory-hard", origin:"🇱🇺 Luxembourg",
     originDetail:"Alex Biryukov, Daniel Dinu, Dmitry Khovratovich. PHC winner 2015.",
     useCases:"Deriving keys from passwords or low-entropy inputs. Password-based encryption.",
-    status:"standard", statusLabel:"IETF RFC 9106",
+    status:"standard", statusLabel:"IRTF RFC 9106 (Informational)",
     recommendation:"recommended",
     recommendationRationale:"Password Hashing Competition winner (2015) used in KDF mode. Memory-hard key derivation suitable for deriving keys from passwords or low-entropy inputs with tunable cost parameters.",
     recommendationChangesWhen:"Downgrade if memory-hardness assumption is broken by a novel time-memory tradeoff. Change if a successor with provably better guarantees is standardized.",
@@ -837,7 +837,7 @@ export const ALGORITHMS: Algorithm[] = [
     reductionQuality:"Proven memory-hardness bounds",
     performance:"Tunable — typically 0.5-2 seconds per derivation",
     notes:"Argon2id recommended (hybrid of side-channel resistant Argon2i and tradeoff-resistant Argon2d). Use for password → key derivation.",
-    maturity:"established", standardization:"ietf", pqRelevance:"pq-ready"
+    maturity:"established", pqRelevance:"pq-ready"
   },
   { id:"scrypt_kdf", name:"scrypt", category:"kdf", family:"Memory-hard", origin:"🇨🇦 Canada",
     originDetail:"Colin Percival. IETF RFC 7914.",
@@ -988,9 +988,9 @@ export const ALGORITHMS: Algorithm[] = [
   { id:"argon2id", name:"Argon2id", category:"password", family:"Memory-hard", origin:"🇱🇺 Luxembourg",
     originDetail:"Biryukov, Dinu, Khovratovich. Password Hashing Competition winner 2015.",
     useCases:"Password storage. Modern web apps, credential databases, login systems.",
-    status:"standard", statusLabel:"IETF RFC 9106 / OWASP recommended",
+    status:"standard", statusLabel:"IRTF RFC 9106 (Informational) / OWASP recommended",
     recommendation:"recommended",
-    recommendationRationale:"Password Hashing Competition winner (2015). Combines data-dependent (Argon2d) and data-independent (Argon2i) memory access for both side-channel resistance and GPU hardness. OWASP and IETF RFC 9106 recommended default.",
+    recommendationRationale:"Password Hashing Competition winner (2015). Combines data-dependent (Argon2d) and data-independent (Argon2i) memory access for both side-channel resistance and GPU hardness. OWASP and IRTF RFC 9106 (Informational) recommended default.",
     recommendationChangesWhen:"Downgrade if a novel attack breaks memory-hardness guarantees. Change if a successor wins a future password hashing competition with strictly better properties.",
     whyNotThis:"More complex parameter tuning than bcrypt. Some legacy systems and compliance frameworks may not support it yet. Ensure library availability before committing.",
     assumptions:"Memory-hardness assumes adversary cannot significantly reduce memory usage. Side-channel resistance is hybrid: first pass is data-independent, subsequent passes are data-dependent. Parameter tuning (memory, iterations, parallelism) must match threat model.",
@@ -1001,7 +1001,7 @@ export const ALGORITHMS: Algorithm[] = [
     reductionQuality:"Proven memory-hardness bounds. Hybrid of Argon2i (side-channel safe) + Argon2d (TMTO resistant)",
     performance:"Tunable: recommended ≥64 MiB memory, ≥0.5s on target hardware",
     notes:"Current gold standard for password hashing. Three tuning parameters: memory, iterations, parallelism. OWASP first recommendation.",
-    maturity:"established", standardization:"ietf", pqRelevance:"pq-ready"
+    maturity:"established", pqRelevance:"pq-ready"
   },
   { id:"bcrypt", name:"bcrypt", category:"password", family:"Blowfish-based", origin:"🇨🇦 Canada",
     originDetail:"Niels Provos & David Mazières. OpenBSD.",
@@ -1653,7 +1653,7 @@ export const ALGORITHMS: Algorithm[] = [
     reductionQuality:"Proven secure under DL assumption and random oracle (RFC 9591)",
     performance:"2 rounds; O(t) communication. ~1–5ms per party on modern hardware.",
     notes:"RFC 9591 is IRTF/CFRG Informational. Inventory the exact Ed25519, ristretto255, P-256, secp256k1, or other supported ciphersuite and authenticated transport. Distributed key shares do not prevent an adversary from attacking the public group key.",
-    maturity:"established", standardization:"ietf", pqRelevance:"pq-vulnerable"
+    maturity:"established", pqRelevance:"pq-vulnerable"
   },
   { id:"gg20", name:"GG20", category:"threshold_sig", family:"ECDSA-based", origin:"🇺🇸 United States",
     originDetail:"Rosario Gennaro & Steven Goldfeder. CCS 2020. ePrint 2020/540.",

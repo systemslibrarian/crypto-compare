@@ -154,6 +154,7 @@ export type AlgorithmBase = {
     severity: 'critical' | 'high' | 'medium' | 'low';
   }[];
   maturity?: 'mature' | 'established' | 'emerging' | 'experimental';
+  /** Legacy shorthand; use catalogEvidence.standardization for the issuing body and publication stage. */
   standardization?: 'nist' | 'ietf' | 'iso' | 'candidate' | 'none';
   pqRelevance?: 'pq-safe' | 'pq-ready' | 'pq-vulnerable' | 'pq-neutral';
 };

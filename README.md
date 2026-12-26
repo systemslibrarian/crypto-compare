@@ -274,7 +274,7 @@ The project is grounded in:
 See [docs/data-sources.md](docs/data-sources.md) and [src/data/provenance.ts](src/data/provenance.ts) for the source backbone.
 
 The December 26, 2026 source refresh records scoped publication, serialization,
-and implementation-source checks for 46 algorithm entries and an upstream API /
+and implementation-source checks for 48 algorithm entries and an upstream API /
 documentation review of all 58 implementation mappings. It corrects cipher-mode
 classification, parameter-specific lengths, RFC streams, library APIs, and deployment
 examples. Source-check dates, broader record-review dates, and publication dates remain

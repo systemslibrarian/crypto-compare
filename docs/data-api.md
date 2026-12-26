@@ -148,3 +148,8 @@ Lengths are tied to the named parameter set and encoding. Family-level nullable 
 All 58 implementation mappings received an API/documentation review on December 26,
 2026, so both their catalog and version-context checks carry that date. This records
 source verification, not execution of each external library or an independent audit.
+
+Use `catalogEvidence.standardization.bodies`, `.stage` and `.formalPublication`
+for publication attribution. The optional legacy `standardization` shorthand is
+omitted where its old `ietf` value incorrectly described an IRTF or Independent
+Submission RFC; publication of an Informational RFC is not IETF Standards Track status.

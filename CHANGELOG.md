@@ -9,7 +9,7 @@ This project follows [Keep a Changelog](https://keepachangelog.com/) conventions
 ## [1.4.0] - 2026-12-26
 
 ### Added
-- Scoped source-check metadata for 46 entries, including the exact checked URLs, separate from broader record reviews and source publication dates.
+- Scoped source-check metadata for 48 entries, including the exact checked URLs, separate from broader record reviews and source publication dates.
 - Current NIST transition, Ascon errata, KMAC revision-draft, KEM implementation, HMAC publication-status, and RBG implementation references.
 - Native libsodium 1.0.23 signature-support evidence with explicit parameter-set and binding scope.
 - Visible December source-check dates in catalog cards, source panels, the catalog status row, footer, copied recommendations, and comparison/static JSON exports.

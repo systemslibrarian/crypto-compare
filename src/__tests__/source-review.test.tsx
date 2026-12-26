@@ -43,7 +43,7 @@ describe("scoped source checks", () => {
     const snapshot = summarizeReviewWindow(dataset);
     expect(snapshot.latest).toBe("2026-09-17");
     expect(snapshot.latestSourceReview).toBe("2026-12-26");
-    expect(snapshot.sourceReviewCoverage).toBe(46);
+    expect(snapshot.sourceReviewCoverage).toBe(48);
     expect(snapshot.sourceReviewCoverage).toBeLessThan(snapshot.coverage);
   });
 

@@ -150,7 +150,7 @@ export default function AboutView() {
           </Section>
 
           <Section title="December 2026 source update">
-            <p>Checked December 26, 2026. This refresh records scoped checks for 46 algorithm entries and an API/documentation review of all 58 implementation mappings. It covers publication status, exact parameter profiles, serialization lengths, official implementation guidance and release references.</p>
+            <p>Checked December 26, 2026. This refresh records scoped checks for 48 algorithm entries and an API/documentation review of all 58 implementation mappings. It covers publication status, exact parameter profiles, serialization lengths, official implementation guidance and release references.</p>
             <ul style={ulStyle}>
               <li><a href="https://csrc.nist.gov/pubs/ir/8547/final" style={linkStyle}>NIST IR 8547</a> is now a final transition report, published October 27, 2026.</li>
               <li><a href="https://csrc.nist.gov/files/pubs/sp/800/232/final/docs/sp800-232-potential-updates.pdf" style={linkStyle}>Ascon potential errata</a> was updated December 7. The proposed editorial corrections leave the algorithm specifications unchanged.</li>

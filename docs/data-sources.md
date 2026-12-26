@@ -5,7 +5,7 @@ Where the algorithm data in crypto::compare comes from.
 ## Source check — December 26, 2026
 
 This refresh checked publication status, exact interface/serialization metadata and official
-implementation references for 46 algorithm records. Each affected provenance record has an optional
+implementation references for 48 algorithm records. Each affected provenance record has an optional
 `sourceReview` with the check date, its scope, and the exact checked URLs. The
 September 17 broader `lastReviewed` dates remain separate.
 
