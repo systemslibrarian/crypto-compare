@@ -24,6 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     # Measured 44-90s across the last twelve deploys.
     timeout-minutes: 15
+    outputs:
+      dataset_generated_at: ${{ steps.dataset_metadata.outputs.generated_at }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -40,6 +42,17 @@ jobs:
         run: npm run build
         env:
           GITHUB_ACTIONS: "true"
+      - name: Record dataset build timestamp
+        id: dataset_metadata
+        run: |
+          node --input-type=module <<'NODE'
+          import { readFileSync, appendFileSync } from "node:fs";
+          const manifest = JSON.parse(readFileSync("out/data/index.json", "utf8"));
+          if (typeof manifest.generatedAt !== "string" || !Number.isFinite(Date.parse(manifest.generatedAt))) {
+            throw new Error("Exported dataset timestamp is missing or invalid");
+          }
+          appendFileSync(process.env.GITHUB_OUTPUT, "generated_at=" + manifest.generatedAt + "\n");
+          NODE
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:
@@ -58,3 +71,24 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
+
+  verify:
+    name: Verify public deployment
+    needs: [build, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout published revision
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Check public HTML and dataset
+        env:
+          EXPECTED_DATASET_GENERATED_AT: ${{ needs.build.outputs.dataset_generated_at }}
+        run: node scripts/check-deployed-dataset.mjs
