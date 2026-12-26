@@ -4,8 +4,8 @@ Where the algorithm data in crypto::compare comes from.
 
 ## Source check — December 26, 2026
 
-This targeted refresh checked standards publication status and official implementation
-references for 15 algorithm records. Each affected provenance record has an optional
+This refresh checked publication status, exact interface/serialization metadata and official
+implementation references for 46 algorithm records. Each affected provenance record has an optional
 `sourceReview` with the check date, its scope, and the exact checked URLs. The
 September 17 broader `lastReviewed` dates remain separate.
 
@@ -22,10 +22,17 @@ September 17 broader `lastReviewed` dates remain separate.
 
 The implementation map also refreshes release references for
 [PyCA cryptography 51.0.1](https://cryptography.io/en/stable/changelog/),
-[Go 1.27.5](https://go.dev/doc/devel/release?go=1.27), and
-[Bouncy Castle Java 1.87](https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-87/).
-Only those version contexts receive a December check date. Package release checks,
-API/catalog reviews, independent audits, and module validation are distinct evidence.
+[Go 1.27.5](https://go.dev/doc/devel/release?go=1.27),
+[Bouncy Castle Java 1.87](https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-87/),
+and [libsodium-wrappers 0.9.0](https://github.com/jedisct1/libsodium.js/releases/tag/0.9.0).
+All 58 mappings were checked against upstream API documentation and pinned source;
+their catalog and version-context dates now record that December review. Retained pins
+are reproducible baselines, not a claim that every package is the latest release.
+No independent implementation-audit claim is inferred from those checks.
+
+The [complete correction record](source-review-2026-12-26.md) covers the parameter-size,
+cipher-mode, RFC-stream and guide corrections, with primary sources. Package release
+checks, API/catalog reviews, independent audits and module validation are distinct evidence.
 
 ## Standards Bodies
 
@@ -34,20 +41,23 @@ API/catalog reviews, independent audits, and module validation are distinct evid
 | **NIST FIPS 180-4** | SHA-256, SHA-512 |
 | **NIST FIPS 198-1** | HMAC |
 | **NIST FIPS 202** | SHA-3-256 (Keccak) |
-| **NIST FIPS 203** | ML-KEM-768, ML-KEM-1024 (Kyber) |
-| **NIST FIPS 204** | ML-DSA-44, ML-DSA-65 (Dilithium) |
+| **NIST FIPS 203** | ML-KEM-512, ML-KEM-768, ML-KEM-1024 (derived from Kyber) |
+| **NIST FIPS 204** | ML-DSA-44, ML-DSA-65, ML-DSA-87 (derived from Dilithium) |
 | **NIST FIPS 205** | SLH-DSA (SPHINCS+) |
 | **NIST SP 800-38B** | CMAC-AES |
 | **NIST SP 800-132** | PBKDF2 |
 | **NIST SP 800-185** | KMAC256 |
-| **NIST SP 800-208** | XMSS |
+| **NIST SP 800-208** | XMSS and LMS/HSS profiles |
 | **IETF RFC 2104** | HMAC |
 | **IETF RFC 5869** | HKDF |
-| **IETF RFC 7693** | BLAKE2b |
+| **RFC 7693 (Independent Submission, Informational)** | BLAKE2b |
 | **IETF RFC 7914** | scrypt |
-| **IETF RFC 8391** | XMSS |
-| **IETF RFC 8439** | ChaCha20-Poly1305, Poly1305 |
-| **IETF RFC 9106** | Argon2 |
+| **IRTF RFC 8391 (Informational)** | XMSS |
+| **IRTF RFC 8439 (Informational)** | ChaCha20-Poly1305, Poly1305 |
+| **IRTF RFC 9106 (Informational)** | Argon2 |
+
+An RFC number alone does not imply IETF Standards Track status. The source stream and
+publication category are recorded separately from deployment and implementation evidence.
 
 ## National Standards
 

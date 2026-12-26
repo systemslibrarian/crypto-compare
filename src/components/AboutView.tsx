@@ -150,13 +150,16 @@ export default function AboutView() {
           </Section>
 
           <Section title="December 2026 source update">
-            <p>Checked December 26, 2026. This refresh covers publication status, official implementation guidance, and upstream release references.</p>
+            <p>Checked December 26, 2026. This refresh records scoped checks for 46 algorithm entries and an API/documentation review of all 58 implementation mappings. It covers publication status, exact parameter profiles, serialization lengths, official implementation guidance and release references.</p>
             <ul style={ulStyle}>
               <li><a href="https://csrc.nist.gov/pubs/ir/8547/final" style={linkStyle}>NIST IR 8547</a> is now a final transition report, published October 27, 2026.</li>
               <li><a href="https://csrc.nist.gov/files/pubs/sp/800/232/final/docs/sp800-232-potential-updates.pdf" style={linkStyle}>Ascon potential errata</a> was updated December 7. The proposed editorial corrections leave the algorithm specifications unchanged.</li>
               <li><a href="https://csrc.nist.gov/pubs/sp/800/185/r1/ipd" style={linkStyle}>SP 800-185 Rev. 1</a> is an October draft proposing streaming interfaces. The existing final KMAC standard remains distinct.</li>
               <li><a href="https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization" style={linkStyle}>NIST&apos;s current status pages</a> still show HQC awaiting a final FIPS and FN-DSA / FIPS 206 in development.</li>
               <li><a href="https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-announcements" style={linkStyle}>CMVP updates</a> add and clarify SP 800-90C implementation guidance for random-bit generators.</li>
+              <li>Corrected bare block-cipher authentication and nonce metadata, SNOW-V publication filters, FrodoKEM and HQC sizes, signature-profile labels, and unsupported generic LMS/HSS sizes.</li>
+              <li>Corrected library API names and deployment examples. The <a href="https://github.com/systemslibrarian/crypto-compare/blob/main/docs/source-review-2026-12-26.md" style={linkStyle}>review record</a> explains the corrections and their primary sources.</li>
+              <li><a href="https://github.com/jedisct1/libsodium.js/releases/tag/0.9.0" style={linkStyle}>libsodium-wrappers 0.9.0</a> is checked separately from native libsodium.</li>
               <li>Release references now include <a href="https://cryptography.io/en/stable/changelog/" style={linkStyle}>cryptography 51.0.1</a>, <a href="https://go.dev/doc/devel/release?go=1.27" style={linkStyle}>Go 1.27.5</a>, and <a href="https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-87/" style={linkStyle}>Bouncy Castle 1.87</a>. The <a href="https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE" style={linkStyle}>libsodium 1.0.23 release</a> documents native ML-DSA-44 and SLH-DSA-SHA2-128s support; individual bindings need their own availability check.</li>
             </ul>
           </Section>
@@ -172,8 +175,7 @@ export default function AboutView() {
               scope, and primary sources travel separately with recommendations and exports.
             </p>
             <p style={{ marginTop: "10px" }}>
-              <strong>What that review is and is not:</strong> it is automated primary-source re-verification and a
-              cryptanalysis scan — not an expert cryptographer&apos;s sign-off. Automated freshness checks flag entries
+              <strong>What that review is and is not:</strong> it is primary-source documentation review with explicit scope, not an expert cryptographer&apos;s sign-off or runtime audit of every library. Automated freshness checks flag entries
               older than 120 days so reviews don&apos;t silently lapse. Major cryptanalytic disclosures, official guidance, and deployment-policy changes trigger an immediate targeted review regardless of record age. Treat research-grade entries as a prompt to
               verify more aggressively against your own threat model.
             </p>

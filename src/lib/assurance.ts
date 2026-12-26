@@ -64,6 +64,12 @@ function pqProfile(algorithm: KEMAlgorithm | SignatureAlgorithm): AssuranceProfi
   };
 }
 
+export function describeNonceRequirement(algorithm: SymmetricAlgorithm): string {
+  return algorithm.blockSize !== null && algorithm.tagSize === null
+    ? "Mode-dependent; no intrinsic nonce"
+    : `${algorithm.nonceSize} bits; construction-specific uniqueness rules apply`;
+}
+
 function getBaselineAssuranceProfile(algorithm: Algorithm): AssuranceProfile {
   if (algorithm.category === "symmetric") {
     const symmetric = algorithm as SymmetricAlgorithm;
@@ -76,9 +82,11 @@ function getBaselineAssuranceProfile(algorithm: Algorithm): AssuranceProfile {
       metrics: [
         { label: "Key-search estimate", value: `${algorithm.securityBits}-bit classical · ${algorithm.pqSecurityBits}-bit Grover model` },
         { label: "Authentication", value: authenticated ? `${symmetric.tagSize}-bit tag; usage limits affect forgery probability` : "Not built in" },
-        { label: "Nonce / IV", value: `${symmetric.nonceSize} bits; construction-specific uniqueness rules apply` },
+        { label: "Nonce / IV", value: describeNonceRequirement(symmetric) },
       ],
-      caveat: "Key length is not the whole AEAD guarantee. Nonce discipline, tag length, per-invocation limits, per-key volume, and implementation behavior must be evaluated independently.",
+      caveat: authenticated
+        ? "Key length is not the whole AEAD guarantee. Nonce discipline, tag length, per-invocation limits, per-key volume, and implementation behavior must be evaluated independently."
+        : "The cipher does not authenticate messages. Select an appropriate construction with authentication; its mode defines IV or nonce requirements and usage limits.",
     };
   }
 

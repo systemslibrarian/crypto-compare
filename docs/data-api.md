@@ -133,3 +133,18 @@ exports and copied recommendations retain both dates and the scoped source list.
 Implementation `versionContext.checked` is independently maintained: checking a
 new upstream release does not silently reset the API/catalog `lastChecked` date
 or assert that the release was independently audited.
+
+### Interface metadata corrections
+
+For a bare block cipher, `nonceSize: 0` means that the primitive defines no intrinsic
+nonce; the selected mode supplies IV/nonce requirements. The UI and comparison
+exports render this as mode-dependent, not as a recommendation to use a zero-bit nonce.
+A null `tagSize` means the primitive supplies no authentication tag.
+
+Public-key, ciphertext and signature sizes are bytes; `sharedSecretSize` is bits.
+Lengths are tied to the named parameter set and encoding. Family-level nullable sizes
+(such as LMS/HSS) remain null until a concrete profile is selected.
+
+All 58 implementation mappings received an API/documentation review on December 26,
+2026, so both their catalog and version-context checks carry that date. This records
+source verification, not execution of each external library or an independent audit.

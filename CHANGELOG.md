@@ -9,15 +9,24 @@ This project follows [Keep a Changelog](https://keepachangelog.com/) conventions
 ## [1.4.0] - 2026-12-26
 
 ### Added
-- Scoped source-check metadata for 15 entries, including the exact checked URLs, separate from broader record reviews and source publication dates.
+- Scoped source-check metadata for 46 entries, including the exact checked URLs, separate from broader record reviews and source publication dates.
 - Current NIST transition, Ascon errata, KMAC revision-draft, KEM implementation, HMAC publication-status, and RBG implementation references.
 - Native libsodium 1.0.23 signature-support evidence with explicit parameter-set and binding scope.
 - Visible December source-check dates in catalog cards, source panels, the catalog status row, footer, copied recommendations, and comparison/static JSON exports.
 
 ### Changed
-- Refreshed release references to PyCA cryptography 51.0.1, Go 1.27.5, and Bouncy Castle Java 1.87 without globally restamping other library or API review dates.
+- Reviewed all 58 implementation mappings against upstream APIs and pinned source. Refreshed release references to PyCA cryptography 51.0.1, Go 1.27.5, Bouncy Castle Java 1.87 and libsodium-wrappers 0.9.0; retained other version pins as documented baselines.
 - Replaced the misleading FIPS 206 draft citation with NIST's in-development status page and removed speculative HQC publication dates.
-- Added an About-page update summary and documented the optional sourceReview export contract. Broader September review dates and existing numerical baselines are retained.
+- Added an About-page update summary and documented the optional sourceReview export contract. Broader September review dates and existing strength-estimate fields are retained.
+
+### Fixed
+- Removed invented authentication tags and universal nonce lengths from bare Camellia, ARIA, Kuznyechik and SM4 records; comparison and assurance text now identifies mode dependence.
+- Corrected FrodoKEM-976 serialization and ISO publication status, HQC-1 v5.1 sizes, and the named Classic McEliece profile/ISO scope.
+- Identified Falcon padded, SLH-DSA-SHA2-128s, XMSS-SHA2_10_256 and BIKE-L1 profiles; removed unsupported generic LMS/HSS sizes.
+- Corrected SNOW-V publication/deployment filters, RFC publication streams, the Kupyna specification citation and Kupyna-256 state size.
+- Corrected Sodium.Core XChaCha selection, Rust HKDF construction, PyNaCl raw X25519 mapping, Noble dependencies and additional API qualifications.
+- Corrected password-manager and Rclone examples, volume-versus-file encryption distinctions, FIPS module claims and unsupported universal performance claims. Added nearby primary-source links.
+- Added regression coverage for cipher classification, nonce/export text, Ascon presentation, named-profile sizes, publication filters and source-check validation.
 
 ## [1.3.0] - 2026-12-12
 

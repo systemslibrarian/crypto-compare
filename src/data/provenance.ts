@@ -19,267 +19,311 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
   },
   chacha20poly: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"RFC publication stream and status; algorithm/interface attribution.","sourceUrls":["https://www.rfc-editor.org/rfc/rfc8439"]},
     sources: [
-      { label: "RFC 8439", url: "https://www.rfc-editor.org/rfc/rfc8439", note: "Specifies the ChaCha20-Poly1305 AEAD construction, nonce requirements, and security considerations.", kind: "standard", supports: ["specification", "standardization", "security"], locator: "Sections 2.8 and 4" },
+      {"label":"RFC 8439","url":"https://www.rfc-editor.org/rfc/rfc8439","note":"Specifies the ChaCha20-Poly1305 AEAD construction, nonce requirements, and security considerations.","kind":"standard","supports":["specification","standardization","security"],"locator":"Sections 2.8 and 4"},
     ],
   },
   xchacha20poly: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"Libsodium API and nonce guidance; supported construction versus a library-wide default.","sourceUrls":["https://doc.libsodium.org/secret-key_cryptography/aead/chacha20-poly1305/xchacha20-poly1305_construction"]},
     sources: [
-      { label: "libsodium docs", url: "https://doc.libsodium.org/secret-key_cryptography/aead/chacha20-poly1305/xchacha20-poly1305_construction", note: "Nonce-extension construction used in major implementations.", kind: "deployment", supports: ["deployment", "implementation"] },
-      { label: "Expired IRTF draft", url: "https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-xchacha", note: "The archived draft specifies XChaCha20-Poly1305 but is explicitly expired, has no formal IETF standing, and is classified by the Datatracker as a dead IRTF document.", kind: "analysis", supports: ["specification", "standardization"] },
+      {"label":"libsodium docs","url":"https://doc.libsodium.org/secret-key_cryptography/aead/chacha20-poly1305/xchacha20-poly1305_construction","note":"Nonce-extension construction used in major implementations.","kind":"deployment","supports":["deployment","implementation"]},
+      {"label":"Expired IRTF draft","url":"https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-xchacha","note":"The archived draft specifies XChaCha20-Poly1305 but is explicitly expired, has no formal IETF standing, and is classified by the Datatracker as a dead IRTF document.","kind":"analysis","supports":["specification","standardization"]},
     ],
   },
   ascon_aead128: {
     lastReviewed: "2026-09-17",
     sourceReview: {"checkedAt":"2026-12-26","scope":"Final publication status and December 2026 potential editorial errata.","sourceUrls":["https://csrc.nist.gov/pubs/sp/800/232/final","https://csrc.nist.gov/files/pubs/sp/800/232/final/docs/sp800-232-potential-updates.pdf"]},
     sources: [
-      { label: "NIST SP 800-232", url: "https://csrc.nist.gov/pubs/sp/800/232/final", note: "Final August 2025 standard defining Ascon-AEAD128, its requirements, and its security properties for constrained devices.", kind: "standard", supports: ["specification", "standardization", "security", "implementation"], locator: "Sections 1 and 4; Appendix A" },
+      {"label":"NIST SP 800-232","url":"https://csrc.nist.gov/pubs/sp/800/232/final","note":"Final August 2025 standard defining Ascon-AEAD128, its requirements, and its security properties for constrained devices.","kind":"standard","supports":["specification","standardization","security","implementation"],"locator":"Sections 1 and 4; Appendix A"},
       {"label":"NIST SP 800-232 potential errata (December 2026)","url":"https://csrc.nist.gov/files/pubs/sp/800/232/final/docs/sp800-232-potential-updates.pdf","note":"Updated December 7, 2026. Lists proposed editorial corrections to bit-order and padding descriptions; NIST states that the Ascon algorithm specifications are unchanged.","kind":"standard","supports":["specification","implementation"]},
     ],
   },
   camellia256: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"Bare-block-cipher interface: block and key lengths; authentication and nonce requirements belong to the selected mode.","sourceUrls":["https://www.rfc-editor.org/rfc/rfc3713"]},
     sources: [
-      { label: "RFC 3713", url: "https://www.rfc-editor.org/rfc/rfc3713", note: "Camellia cipher specification.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "CRYPTREC", url: "https://www.cryptrec.go.jp/en/method.html", note: "Recommended by Japanese government cryptographic evaluation.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"Cipher and mode specification","url":"https://www.rfc-editor.org/rfc/rfc3713","note":"Defines the underlying block cipher separately from an authenticated mode. The bare cipher has no intrinsic authentication tag or universal nonce length.","kind":"standard","supports":["specification"]},
+      {"label":"CRYPTREC","url":"https://www.cryptrec.go.jp/en/method.html","note":"Recommended by Japanese government cryptographic evaluation.","kind":"standard","supports":["specification","standardization"]},
     ],
   },
   aria256: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"Bare-block-cipher interface: block and key lengths; authentication and nonce requirements belong to the selected mode.","sourceUrls":["https://www.rfc-editor.org/rfc/rfc5794"]},
     sources: [
-      { label: "RFC 5794", url: "https://www.rfc-editor.org/rfc/rfc5794", note: "ARIA cipher specification.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "KS X 1213", url: "https://www.kats.go.kr/", note: "Korean national standard for block cipher.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"Cipher and mode specification","url":"https://www.rfc-editor.org/rfc/rfc5794","note":"Defines the underlying block cipher separately from an authenticated mode. The bare cipher has no intrinsic authentication tag or universal nonce length.","kind":"standard","supports":["specification"]},
+      {"label":"KS X 1213","url":"https://www.kats.go.kr/","note":"Korean national standard for block cipher.","kind":"standard","supports":["specification","standardization"]},
     ],
   },
   sm4: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"Bare-block-cipher interface: block and key lengths; authentication and nonce requirements belong to the selected mode.","sourceUrls":["https://www.rfc-editor.org/rfc/rfc8998"]},
     sources: [
-      { label: "GB/T 32907-2016", url: "https://www.oscca.gov.cn/", note: "Chinese national standard for SM4 block cipher.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "RFC 8998", url: "https://www.rfc-editor.org/rfc/rfc8998", note: "ShangMi cipher suites for TLS 1.3.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"GB/T 32907-2016","url":"https://www.oscca.gov.cn/","note":"Chinese national standard for SM4 block cipher.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"Cipher and mode specification","url":"https://www.rfc-editor.org/rfc/rfc8998","note":"Defines the underlying block cipher separately from an authenticated mode. The bare cipher has no intrinsic authentication tag or universal nonce length.","kind":"standard","supports":["specification"]},
     ],
   },
   kuznyechik: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"Bare-block-cipher interface: block and key lengths; authentication and nonce requirements belong to the selected mode.","sourceUrls":["https://www.rfc-editor.org/rfc/rfc7801"]},
     sources: [
-      { label: "GOST R 34.12-2015", url: "https://tc26.ru/", note: "Russian national standard defining Kuznyechik block cipher.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "RFC 7801", url: "https://www.rfc-editor.org/rfc/rfc7801", note: "GOST R 34.12-2015 block cipher (Kuznyechik).", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"GOST R 34.12-2015","url":"https://tc26.ru/","note":"Russian national standard defining Kuznyechik block cipher.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"Cipher and mode specification","url":"https://www.rfc-editor.org/rfc/rfc7801","note":"Defines the underlying block cipher separately from an authenticated mode. The bare cipher has no intrinsic authentication tag or universal nonce length.","kind":"standard","supports":["specification"]},
     ],
   },
   snow_v: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"Author/year bibliography, key and IV interface, and distinction from standardized SNOW 3G.","sourceUrls":["https://portal.research.lu.se/en/publications/a-new-snow-stream-cipher-called-snow-v/"]},
     sources: [
-      { label: "ISO/IEC 18033-4", url: "https://www.iso.org/standard/54531.html", note: "Family context only: this international standard covers SNOW 2.0, not SNOW-V.", kind: "standard", supports: ["deployment"] },
-      { label: "SNOW-V specification", url: "https://eprint.iacr.org/2018/1143", note: "Johansson & Yang's SNOW-V design paper and specification.", kind: "analysis", supports: ["specification", "security"] },
-      { label: "3GPP specifications", url: "https://www.3gpp.org/specifications", note: "Family context only: 3GPP standardized SNOW 3G. SNOW-V is a separate design and is not represented here as a 3GPP standard.", kind: "standard", supports: ["deployment"] },
+      {"label":"ISO/IEC 18033-4","url":"https://www.iso.org/standard/54531.html","note":"Family context only: this international standard covers SNOW 2.0, not SNOW-V.","kind":"standard","supports":["deployment"]},
+      {"label":"SNOW-V specification","url":"https://eprint.iacr.org/2018/1143","note":"Ekdahl, Johansson, Maximov and Yang's SNOW-V design paper and specification; 256-bit key and 128-bit IV.","kind":"analysis","supports":["specification","security"]},
+      {"label":"3GPP specifications","url":"https://www.3gpp.org/specifications","note":"Family context only: 3GPP standardized SNOW 3G. SNOW-V is a separate design and is not represented here as a 3GPP standard.","kind":"standard","supports":["deployment"]},
+      {"label":"Lund University publication record","url":"https://portal.research.lu.se/en/publications/a-new-snow-stream-cipher-called-snow-v/","note":"Lists Ekdahl, Johansson, Maximov and Yang and the 2019 journal publication. The original ePrint submission is from 2018.","kind":"deployment","supports":["specification"]},
     ],
   },
   aes256gcmsiv: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"RFC publication stream and status; algorithm/interface attribution. Tink supported-option versus default attribution.","sourceUrls":["https://www.rfc-editor.org/rfc/rfc8452","https://developers.google.com/tink/aead"]},
     sources: [
-      { label: "RFC 8452", url: "https://www.rfc-editor.org/rfc/rfc8452", note: "Defines AES-GCM-SIV and its nonce-misuse-resistant security properties and limits.", kind: "standard", supports: ["specification", "standardization", "security"], locator: "Sections 3–8" },
-      { label: "Gueron & Lindell 2015", url: "https://eprint.iacr.org/2015/102", note: "AES-GCM-SIV construction and security analysis.", kind: "analysis", supports: ["security"] },
+      {"label":"RFC 8452","url":"https://www.rfc-editor.org/rfc/rfc8452","note":"Defines AES-GCM-SIV and its nonce-misuse-resistant security properties and limits.","kind":"standard","supports":["specification","standardization","security"],"locator":"Sections 3–8"},
+      {"label":"Gueron & Lindell 2015","url":"https://eprint.iacr.org/2015/102","note":"AES-GCM-SIV construction and security analysis.","kind":"analysis","supports":["security"]},
+      {"label":"Google Tink AEAD guide","url":"https://developers.google.com/tink/aead","note":"Lists AES-GCM-SIV as a supported option; identifies AES128-GCM as the recommended default for most uses.","kind":"deployment","supports":["implementation","deployment"]},
     ],
   },
   // ─── Elliptic Curves ────────────────────────────────────────────
   curve25519: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"RFC publication stream and status; algorithm/interface attribution.","sourceUrls":["https://www.rfc-editor.org/rfc/rfc7748"]},
     sources: [
-      { label: "RFC 7748", url: "https://www.rfc-editor.org/rfc/rfc7748", note: "Defines X25519 and X448, including functions, test vectors, and security considerations.", kind: "standard", supports: ["specification", "standardization", "security"], locator: "Sections 5–7" },
-      { label: "SafeCurves", url: "https://safecurves.cr.yp.to/", note: "Curve25519 is one of the SafeCurves project's canonical modern curve designs.", kind: "analysis", supports: ["security"] },
+      {"label":"RFC 7748","url":"https://www.rfc-editor.org/rfc/rfc7748","note":"Defines X25519 and X448, including functions, test vectors, and security considerations.","kind":"standard","supports":["specification","standardization","security"],"locator":"Sections 5–7"},
+      {"label":"SafeCurves","url":"https://safecurves.cr.yp.to/","note":"Curve25519 is one of the SafeCurves project's canonical modern curve designs.","kind":"analysis","supports":["security"]},
     ],
   },
   ed25519: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"RFC publication stream and status; algorithm/interface attribution.","sourceUrls":["https://www.rfc-editor.org/rfc/rfc8032"]},
     sources: [
-      { label: "RFC 8032", url: "https://www.rfc-editor.org/rfc/rfc8032", note: "Defines Ed25519 and Ed448, including algorithms, test vectors, and security considerations.", kind: "standard", supports: ["specification", "standardization", "security"], locator: "Sections 5, 7, and 8" },
-      { label: "SafeCurves", url: "https://safecurves.cr.yp.to/", note: "Edwards25519 is covered in the SafeCurves project discussion of safer modern curves.", kind: "analysis", supports: ["security"] },
+      {"label":"RFC 8032","url":"https://www.rfc-editor.org/rfc/rfc8032","note":"Defines Ed25519 and Ed448, including algorithms, test vectors, and security considerations.","kind":"standard","supports":["specification","standardization","security"],"locator":"Sections 5, 7, and 8"},
+      {"label":"SafeCurves","url":"https://safecurves.cr.yp.to/","note":"Edwards25519 is covered in the SafeCurves project discussion of safer modern curves.","kind":"analysis","supports":["security"]},
     ],
   },
   p256: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"SP 800-186 publication status and December 18, 2026 potential-updates notice.","sourceUrls":["https://csrc.nist.gov/pubs/sp/800/186/final"]},
     sources: [
-      { label: "NIST SP 800-186", url: "https://csrc.nist.gov/pubs/sp/800/186/final", note: "NIST elliptic-curve domain parameters including P-256.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "NIST SP 800-57 Part 1 Rev. 5", url: "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final", note: "Security-strength mapping assigning 128-bit strength to 256-bit ECC.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "SafeCurves", url: "https://safecurves.cr.yp.to/", note: "Includes NIST P-256 in the SafeCurves comparison framework.", kind: "analysis", supports: ["security"] },
+      {"label":"NIST SP 800-186","url":"https://csrc.nist.gov/pubs/sp/800/186/final","note":"The final February 2023 publication remains current; a December 18, 2026 planning note identifies potential updates, not a replacement final standard.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"NIST SP 800-57 Part 1 Rev. 5","url":"https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final","note":"Security-strength mapping assigning 128-bit strength to 256-bit ECC.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"SafeCurves","url":"https://safecurves.cr.yp.to/","note":"Includes NIST P-256 in the SafeCurves comparison framework.","kind":"analysis","supports":["security"]},
     ],
   },
   p384: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"SP 800-186 publication status and December 18, 2026 potential-updates notice.","sourceUrls":["https://csrc.nist.gov/pubs/sp/800/186/final"]},
     sources: [
-      { label: "NIST SP 800-186", url: "https://csrc.nist.gov/pubs/sp/800/186/final", note: "NIST elliptic-curve domain parameters including P-384.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "NIST SP 800-57 Part 1 Rev. 5", url: "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final", note: "Security-strength mapping assigning 192-bit strength to 384-bit ECC.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "SafeCurves", url: "https://safecurves.cr.yp.to/", note: "Includes NIST P-384 in the SafeCurves comparison framework.", kind: "analysis", supports: ["security"] },
+      {"label":"NIST SP 800-186","url":"https://csrc.nist.gov/pubs/sp/800/186/final","note":"The final February 2023 publication remains current; a December 18, 2026 planning note identifies potential updates, not a replacement final standard.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"NIST SP 800-57 Part 1 Rev. 5","url":"https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final","note":"Security-strength mapping assigning 192-bit strength to 384-bit ECC.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"SafeCurves","url":"https://safecurves.cr.yp.to/","note":"Includes NIST P-384 in the SafeCurves comparison framework.","kind":"analysis","supports":["security"]},
     ],
   },
   p521: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"SP 800-186 publication status and December 18, 2026 potential-updates notice.","sourceUrls":["https://csrc.nist.gov/pubs/sp/800/186/final"]},
     sources: [
-      { label: "NIST SP 800-186", url: "https://csrc.nist.gov/pubs/sp/800/186/final", note: "NIST elliptic-curve domain parameters including P-521.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "NIST SP 800-57 Part 1 Rev. 5", url: "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final", note: "Security-strength mapping assigning 256-bit strength to 512-bit-and-above ECC.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "SafeCurves", url: "https://safecurves.cr.yp.to/", note: "Includes NIST P-521 in the SafeCurves comparison framework.", kind: "analysis", supports: ["security"] },
+      {"label":"NIST SP 800-186","url":"https://csrc.nist.gov/pubs/sp/800/186/final","note":"The final February 2023 publication remains current; a December 18, 2026 planning note identifies potential updates, not a replacement final standard.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"NIST SP 800-57 Part 1 Rev. 5","url":"https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final","note":"Security-strength mapping assigning 256-bit strength to 512-bit-and-above ECC.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"SafeCurves","url":"https://safecurves.cr.yp.to/","note":"Includes NIST P-521 in the SafeCurves comparison framework.","kind":"analysis","supports":["security"]},
     ],
   },
   secp256k1: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"SECG publisher's final SEC 2 v2 publication status.","sourceUrls":["https://www.secg.org/sec2-v2.pdf","https://www.secg.org/"]},
     sources: [
-      { label: "SEC 2 v2.0", url: "https://www.secg.org/sec2-v2.pdf", note: "SECG domain parameters for secp256k1.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "SafeCurves", url: "https://safecurves.cr.yp.to/", note: "Includes secp256k1 in the SafeCurves comparison framework.", kind: "analysis", supports: ["security"] },
+      {"label":"SEC 2 v2.0","url":"https://www.secg.org/sec2-v2.pdf","note":"SECG domain parameters for secp256k1.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"SafeCurves","url":"https://safecurves.cr.yp.to/","note":"Includes secp256k1 in the SafeCurves comparison framework.","kind":"analysis","supports":["security"]},
+      {"label":"SECG finalized specifications","url":"https://www.secg.org/","note":"The publisher identifies SEC 2 version 2 as finalized.","kind":"standard","supports":["specification","standardization"]},
     ],
   },
   curve448_ed448: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"Published RFC status and distinction between the X448 and Ed448 interfaces.","sourceUrls":["https://www.rfc-editor.org/rfc/rfc7748","https://www.rfc-editor.org/rfc/rfc8032"]},
     sources: [
-      { label: "RFC 7748", url: "https://www.rfc-editor.org/rfc/rfc7748", note: "Defines X448 and positions the 448-bit family as roughly 224-bit classical security.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "RFC 8032", url: "https://www.rfc-editor.org/rfc/rfc8032", note: "Defines Ed448 in the EdDSA family.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"RFC 7748","url":"https://www.rfc-editor.org/rfc/rfc7748","note":"Defines X448 and positions the 448-bit family as roughly 224-bit classical security.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"RFC 8032","url":"https://www.rfc-editor.org/rfc/rfc8032","note":"Defines Ed448 in the EdDSA family.","kind":"standard","supports":["specification","standardization"]},
     ],
   },
   bls12_381_curve: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"IRTF/CFRG draft publication status and distinction from final hash-to-curve suites.","sourceUrls":["https://www.rfc-editor.org/rfc/rfc9380","https://datatracker.ietf.org/doc/draft-irtf-cfrg-pairing-friendly-curves/16/"]},
     sources: [
-      { label: "Pairing-Friendly Curves draft", url: "https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-pairing-friendly-curves", note: "CFRG draft describing BLS12-381 as a pairing-friendly curve designed for approximately 128-bit security.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "RFC 9380", url: "https://www.rfc-editor.org/rfc/rfc9380", note: "Hashing to elliptic curves, including BLS12-381 suites used in deployed systems.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"Pairing-Friendly Curves draft","url":"https://datatracker.ietf.org/doc/html/draft-irtf-cfrg-pairing-friendly-curves","note":"CFRG draft describing BLS12-381 as a pairing-friendly curve designed for approximately 128-bit security.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"RFC 9380","url":"https://www.rfc-editor.org/rfc/rfc9380","note":"Hashing to elliptic curves, including BLS12-381 suites used in deployed systems.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"Pairing-friendly-curves draft 16","url":"https://datatracker.ietf.org/doc/draft-irtf-cfrg-pairing-friendly-curves/16/","note":"Version 16 dated November 16, 2026 remains an IRTF/CFRG draft. This source check covers publication status.","kind":"standard","supports":["specification","standardization"]},
     ],
   },
   bn254: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"Ethereum alt_bn128 deployment and protocol-specification references.","sourceUrls":["https://eips.ethereum.org/EIPS/eip-196","https://eips.ethereum.org/EIPS/eip-197"]},
     sources: [
-      { label: "Kim & Barbulescu 2016", url: "https://doi.org/10.1007/978-3-662-53018-4_20", note: "Extended Tower Number Field Sieve, CRYPTO 2016. Basis for the reduced (~100-bit) security estimate applied to BN254/alt_bn128.", kind: "analysis", supports: ["security"] },
+      {"label":"Kim & Barbulescu 2016","url":"https://doi.org/10.1007/978-3-662-53018-4_20","note":"Extended Tower Number Field Sieve, CRYPTO 2016. Basis for the reduced (~100-bit) security estimate applied to BN254/alt_bn128.","kind":"analysis","supports":["security"]},
+      {"label":"Ethereum EIP-196","url":"https://eips.ethereum.org/EIPS/eip-196","note":"Final Ethereum protocol specification for the deployed alt_bn128 addition and scalar-multiplication interfaces.","kind":"deployment","supports":["specification","deployment"]},
+      {"label":"Ethereum EIP-197","url":"https://eips.ethereum.org/EIPS/eip-197","note":"Final Ethereum protocol specification for the deployed alt_bn128 pairing-check interface.","kind":"deployment","supports":["specification","deployment"]},
     ],
   },
   brainpool_p256r1: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"RFC publication stream and status; algorithm/interface attribution.","sourceUrls":["https://www.rfc-editor.org/rfc/rfc5639"]},
     sources: [
-      { label: "RFC 5639", url: "https://www.rfc-editor.org/rfc/rfc5639", note: "Elliptic Curve Cryptography (ECC) Brainpool Standard Curves and Curve Generation.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"RFC 5639","url":"https://www.rfc-editor.org/rfc/rfc5639","note":"Elliptic Curve Cryptography (ECC) Brainpool Standard Curves and Curve Generation.","kind":"standard","supports":["specification","standardization"]},
     ],
   },
   // ─── KEM ─────────────────────────────────────────────────────────
   mlkem512: {
     lastReviewed: "2026-09-17",
-    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication/errata status, KEM implementation guidance, and final migration report.","sourceUrls":["https://csrc.nist.gov/pubs/fips/203/final","https://csrc.nist.gov/pubs/sp/800/227/final","https://csrc.nist.gov/pubs/ir/8547/final"]},
+    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication/errata status, KEM implementation guidance, and final migration report. Published FIPS serialization lengths were also checked.","sourceUrls":["https://csrc.nist.gov/pubs/fips/203/final","https://csrc.nist.gov/pubs/sp/800/227/final","https://csrc.nist.gov/pubs/ir/8547/final"]},
     sources: [
-      { label: "NIST FIPS 203", url: "https://csrc.nist.gov/pubs/fips/203/final", note: "Defines ML-KEM-512 at NIST security category 1 with an 800-byte encapsulation key and 768-byte ciphertext.", kind: "standard", supports: ["specification", "standardization", "security"], locator: "Sections 7 and 8" },
+      {"label":"NIST FIPS 203","url":"https://csrc.nist.gov/pubs/fips/203/final","note":"Defines ML-KEM-512 at NIST security category 1 with an 800-byte encapsulation key and 768-byte ciphertext.","kind":"standard","supports":["specification","standardization","security"],"locator":"Sections 7 and 8"},
       {"label":"NIST SP 800-227","url":"https://csrc.nist.gov/pubs/sp/800/227/final","note":"Final September 2025 recommendations for implementing and using key-encapsulation mechanisms. Publication status checked December 26, 2026.","kind":"standard","supports":["standardization","implementation"]},
       {"label":"NIST IR 8547 (final, October 2026)","url":"https://csrc.nist.gov/pubs/ir/8547/final","note":"Final October 27, 2026 guidance for post-quantum key-establishment and signature migration.","kind":"standard","supports":["standardization","deployment"]},
     ],
   },
   mlkem768: {
     lastReviewed: "2026-09-17",
-    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication/errata status, KEM implementation guidance, and final migration report.","sourceUrls":["https://csrc.nist.gov/pubs/fips/203/final","https://csrc.nist.gov/pubs/sp/800/227/final","https://csrc.nist.gov/pubs/ir/8547/final"]},
+    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication/errata status, KEM implementation guidance, and final migration report. Published FIPS serialization lengths were also checked.","sourceUrls":["https://csrc.nist.gov/pubs/fips/203/final","https://csrc.nist.gov/pubs/sp/800/227/final","https://csrc.nist.gov/pubs/ir/8547/final"]},
     sources: [
-      { label: "NIST FIPS 203", url: "https://csrc.nist.gov/pubs/fips/203/final", note: "Defines ML-KEM parameter sets, including ML-KEM-768 at NIST security category 3.", kind: "standard", supports: ["specification", "standardization", "security"], locator: "Sections 7 and 8" },
-      { label: "NIST PQC Project", url: "https://csrc.nist.gov/projects/post-quantum-cryptography", note: "Selection and deployment context for PQ KEM transition.", kind: "analysis", supports: ["security"] },
+      {"label":"NIST FIPS 203","url":"https://csrc.nist.gov/pubs/fips/203/final","note":"Defines ML-KEM parameter sets, including ML-KEM-768 at NIST security category 3.","kind":"standard","supports":["specification","standardization","security"],"locator":"Sections 7 and 8"},
+      {"label":"NIST PQC Project","url":"https://csrc.nist.gov/projects/post-quantum-cryptography","note":"Selection and deployment context for PQ KEM transition.","kind":"analysis","supports":["security"]},
       {"label":"NIST SP 800-227","url":"https://csrc.nist.gov/pubs/sp/800/227/final","note":"Final September 2025 recommendations for implementing and using key-encapsulation mechanisms. Publication status checked December 26, 2026.","kind":"standard","supports":["standardization","implementation"]},
       {"label":"NIST IR 8547 (final, October 2026)","url":"https://csrc.nist.gov/pubs/ir/8547/final","note":"Final October 27, 2026 guidance for post-quantum key-establishment and signature migration.","kind":"standard","supports":["standardization","deployment"]},
     ],
   },
   mlkem1024: {
     lastReviewed: "2026-09-17",
-    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication/errata status, KEM implementation guidance, and final migration report.","sourceUrls":["https://csrc.nist.gov/pubs/fips/203/final","https://csrc.nist.gov/pubs/sp/800/227/final","https://csrc.nist.gov/pubs/ir/8547/final"]},
+    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication/errata status, KEM implementation guidance, and final migration report. Published FIPS serialization lengths were also checked.","sourceUrls":["https://csrc.nist.gov/pubs/fips/203/final","https://csrc.nist.gov/pubs/sp/800/227/final","https://csrc.nist.gov/pubs/ir/8547/final"]},
     sources: [
-      { label: "NIST FIPS 203", url: "https://csrc.nist.gov/pubs/fips/203/final", note: "Defines ML-KEM-1024 at NIST security category 5; the category is not an exact PQ bit-strength claim.", kind: "standard", supports: ["specification", "standardization", "security"], locator: "Sections 7 and 8" },
+      {"label":"NIST FIPS 203","url":"https://csrc.nist.gov/pubs/fips/203/final","note":"Defines ML-KEM-1024 at NIST security category 5; the category is not an exact PQ bit-strength claim.","kind":"standard","supports":["specification","standardization","security"],"locator":"Sections 7 and 8"},
       {"label":"NIST SP 800-227","url":"https://csrc.nist.gov/pubs/sp/800/227/final","note":"Final September 2025 recommendations for implementing and using key-encapsulation mechanisms. Publication status checked December 26, 2026.","kind":"standard","supports":["standardization","implementation"]},
       {"label":"NIST IR 8547 (final, October 2026)","url":"https://csrc.nist.gov/pubs/ir/8547/final","note":"Final October 27, 2026 guidance for post-quantum key-establishment and signature migration.","kind":"standard","supports":["standardization","deployment"]},
     ],
   },
   smaug_t: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"KpqC selection, final competition specifications and current national-standardization status.","sourceUrls":["https://kpqc.or.kr/competition_02.html","https://www.kpqc.or.kr/contents/03_exhibit/sub_03.html","https://www.cryptolab.co.kr/en/blog/5153/"]},
     sources: [
-      { label: "KpqC selection (SMAUG-T)", url: "https://kpqc.cryptolab.co.kr/smaug-t", note: "SMAUG-T selected as a KpqC KEM winner (Jan 2025); security based on Module-LWE + Module-LWR with sparse secrets. Korean draft standard expected 2026.", kind: "analysis", supports: ["security"] },
+      {"label":"KpqC selection (SMAUG-T)","url":"https://kpqc.cryptolab.co.kr/smaug-t","note":"SMAUG-T selected as a KpqC KEM winner (Jan 2025); security based on Module-LWE + Module-LWR with sparse secrets. Current national-standardization status is documented separately.","kind":"analysis","supports":["security"]},
+      {"label":"KpqC final selection","url":"https://kpqc.or.kr/competition_02.html","note":"Official competition selection, January 16, 2025.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"KpqC final competition specifications","url":"https://www.kpqc.or.kr/contents/03_exhibit/sub_03.html","note":"Final competition specifications posted January 30, 2026; distinct from a final Korean national standard.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"KpqC national-standardization update","url":"https://www.cryptolab.co.kr/en/blog/5153/","note":"December 8, 2026 designer update describes SMAUG-T national standardization in progress and HAETAE standardization planned for 2027.","kind":"deployment","supports":["standardization"]},
     ],
   },
   hqc: {
     lastReviewed: "2026-09-17",
-    sourceReview: {"checkedAt":"2026-12-26","scope":"NIST selection and publication status; final FIPS availability.","sourceUrls":["https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization/selected-algorithms","https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization"]},
+    sourceReview: {"checkedAt":"2026-12-26","scope":"NIST selection and final-FIPS publication status; HQC-1 specification v5.1 encoding lengths.","sourceUrls":["https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization/selected-algorithms","https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization","https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf"]},
     sources: [
-      { label: "NIST IR 8545 (HQC selection)", url: "https://csrc.nist.gov/pubs/ir/8545/final", note: "NIST selected HQC in March 2025. The current publication status is tracked separately in NIST's selected-algorithms list; projected publication dates are not final standards.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "HQC Specification", url: "https://pqc-hqc.org/", note: "Official HQC submission documentation.", kind: "analysis", supports: ["security"] },
+      {"label":"NIST IR 8545 (HQC selection)","url":"https://csrc.nist.gov/pubs/ir/8545/final","note":"NIST selected HQC in March 2025. The current publication status is tracked separately in NIST's selected-algorithms list; projected publication dates are not final standards.","kind":"standard","supports":["standardization"]},
+      {"label":"HQC Specification","url":"https://pqc-hqc.org/","note":"Official HQC submission documentation.","kind":"analysis","supports":["security"]},
       {"label":"NIST selected algorithms (status checked December 2026)","url":"https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization/selected-algorithms","note":"NIST's current selected-algorithms list still marks HQC's FIPS as forthcoming. Selection is not publication of a final FIPS.","kind":"standard","supports":["standardization"]},
       {"label":"NIST PQC standardization status","url":"https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization","note":"Confirms the March 11, 2025 HQC selection and distinguishes it from published FIPS standards.","kind":"standard","supports":["standardization"]},
+      {"label":"HQC specification v5.1 (November 9, 2026)","url":"https://pqc-hqc.org/doc/hqc_specifications_v5.1.pdf","note":"Table 9: HQC-1 public key 2,241 bytes, ciphertext 4,433 bytes and shared secret 32 bytes. These values identify this specification version, not a final FIPS.","kind":"standard","supports":["specification"]},
     ],
   },
   classic_mceliece: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"Named mceliece348864 encoding; the ISO-standardized subset; current OQS implementation availability.","sourceUrls":["https://classic.mceliece.org/impl.html","https://classic.mceliece.org/iso.html","https://openquantumsafe.org/liboqs/algorithms/kem/classic_mceliece.html"]},
     sources: [
-      { label: "NIST IR 8545 (4th round report)", url: "https://csrc.nist.gov/pubs/ir/8545/final", note: "NIST 4th round concluded (2025): Classic McEliece not selected; NIST pointed to the ISO/IEC 18033-2 standardization track instead.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "Classic McEliece site", url: "https://classic.mceliece.org/", note: "Specification and reference implementation.", kind: "analysis", supports: ["security"] },
+      {"label":"NIST IR 8545 (4th round report)","url":"https://csrc.nist.gov/pubs/ir/8545/final","note":"NIST's 2025 report records that Classic McEliece was not selected; current ISO publication scope is documented separately.","kind":"standard","supports":["standardization"]},
+      {"label":"Classic McEliece site","url":"https://classic.mceliece.org/","note":"Specification and reference implementation.","kind":"analysis","supports":["security"]},
+      {"label":"Classic McEliece implementation table","url":"https://classic.mceliece.org/impl.html","note":"mceliece348864 uses a 261,120-byte public key and 96-byte ciphertext; the pc variant adds 32 ciphertext bytes.","kind":"deployment","supports":["specification","implementation"]},
+      {"label":"Classic McEliece ISO scope","url":"https://classic.mceliece.org/iso.html","note":"The ISO amendment includes 460896, 6688128, 6960119 and 8192128 families and specified variants, not the displayed 348864 profile.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"OQS Classic McEliece availability","url":"https://openquantumsafe.org/liboqs/algorithms/kem/classic_mceliece.html","note":"Documents no active upstream maintenance and disabled-by-default status since October 20, 2026.","kind":"deployment","supports":["implementation"]},
     ],
   },
   frodokem: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"ISO publication status and the exact FrodoKEM-976 versus eFrodoKEM-976 serialization lengths.","sourceUrls":["https://www.iso.org/standard/86890.html","https://datatracker.ietf.org/doc/html/draft-longa-cfrg-frodokem-04"]},
     sources: [
-      { label: "FrodoKEM specification", url: "https://frodokem.org/", note: "Conservative lattice-based KEM using standard LWE.", kind: "analysis", supports: ["security"] },
-      { label: "ISO/IEC 18033-2 (Amd. 2)", url: "https://www.iso.org/standard/37971.html", note: "FrodoKEM being added to ISO/IEC 18033-2 (asymmetric ciphers) as Amendment 2.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"FrodoKEM specification","url":"https://frodokem.org/","note":"Conservative lattice-based KEM using standard LWE.","kind":"analysis","supports":["security"]},
+      {"label":"ISO/IEC 18033-2:2006/Amd 2:2026","url":"https://www.iso.org/standard/86890.html","note":"Published June 2026; the ISO lifecycle records June 5 publication. Includes FrodoKEM.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"FrodoKEM draft 04 (December 5, 2026)","url":"https://datatracker.ietf.org/doc/html/draft-longa-cfrg-frodokem-04","note":"Table 6 distinguishes salted FrodoKEM-976 (15,792-byte ciphertext; 24-byte shared secret) from eFrodoKEM-976 (15,744-byte ciphertext). The document remains an Internet-Draft.","kind":"standard","supports":["specification"]},
     ],
   },
   bike: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"BIKE-L1 implementation profile and serialization lengths.","sourceUrls":["https://openquantumsafe.org/liboqs/algorithms/kem/bike.html"]},
     sources: [
-      { label: "NIST IR 8545 (4th round report)", url: "https://csrc.nist.gov/pubs/ir/8545/final", note: "NIST's final fourth-round report documents BIKE's construction and security analysis and records that only HQC was selected for standardization.", kind: "standard", supports: ["specification", "standardization", "security"], locator: "Sections 3 and 5" },
+      {"label":"NIST IR 8545 (4th round report)","url":"https://csrc.nist.gov/pubs/ir/8545/final","note":"NIST's final fourth-round report documents BIKE's construction and security analysis and records that only HQC was selected for standardization.","kind":"standard","supports":["specification","standardization","security"],"locator":"Sections 3 and 5"},
+      {"label":"OQS BIKE-L1 profile","url":"https://openquantumsafe.org/liboqs/algorithms/kem/bike.html","note":"Identifies the BIKE-L1 profile with 1,541-byte public key and 1,573-byte ciphertext.","kind":"deployment","supports":["specification","implementation"]},
     ],
   },
   // ─── Signature ───────────────────────────────────────────────────
   mldsa44: {
     lastReviewed: "2026-09-17",
-    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication/errata status, migration guidance, and native libsodium ML-DSA-44 availability.","sourceUrls":["https://csrc.nist.gov/pubs/fips/204/final","https://csrc.nist.gov/pubs/ir/8547/final","https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE"]},
+    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication/errata status, migration guidance, and native libsodium ML-DSA-44 availability. Published FIPS serialization lengths were also checked.","sourceUrls":["https://csrc.nist.gov/pubs/fips/204/final","https://csrc.nist.gov/pubs/ir/8547/final","https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE"]},
     sources: [
-      { label: "NIST FIPS 204", url: "https://csrc.nist.gov/pubs/fips/204/final", note: "Defines ML-DSA-44 at NIST security category 2; the category is not an exact PQ bit-strength claim.", kind: "standard", supports: ["specification", "standardization", "security"], locator: "Sections 5–7" },
+      {"label":"NIST FIPS 204","url":"https://csrc.nist.gov/pubs/fips/204/final","note":"Defines ML-DSA-44 at NIST security category 2; the category is not an exact PQ bit-strength claim.","kind":"standard","supports":["specification","standardization","security"],"locator":"Sections 5–7"},
       {"label":"NIST IR 8547 (final, October 2026)","url":"https://csrc.nist.gov/pubs/ir/8547/final","note":"Final October 27, 2026 guidance for post-quantum key-establishment and signature migration.","kind":"standard","supports":["standardization","deployment"]},
       {"label":"libsodium 1.0.23 release","url":"https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE","note":"Released December 21, 2026. Adds the native ML-DSA-44 signing API. This does not establish ML-DSA-65 support or availability in every language binding.","kind":"deployment","supports":["implementation"]},
     ],
   },
   mldsa65: {
     lastReviewed: "2026-09-17",
-    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication/errata status and final migration guidance.","sourceUrls":["https://csrc.nist.gov/pubs/fips/204/final","https://csrc.nist.gov/pubs/ir/8547/final"]},
+    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication/errata status and final migration guidance. Published FIPS serialization lengths were also checked.","sourceUrls":["https://csrc.nist.gov/pubs/fips/204/final","https://csrc.nist.gov/pubs/ir/8547/final"]},
     sources: [
-      { label: "NIST FIPS 204", url: "https://csrc.nist.gov/pubs/fips/204/final", note: "Defines ML-DSA parameter sets, security categories, and signature sizes.", kind: "standard", supports: ["specification", "standardization", "security"], locator: "Sections 5–7" },
+      {"label":"NIST FIPS 204","url":"https://csrc.nist.gov/pubs/fips/204/final","note":"Defines ML-DSA parameter sets, security categories, and signature sizes.","kind":"standard","supports":["specification","standardization","security"],"locator":"Sections 5–7"},
       {"label":"NIST IR 8547 (final, October 2026)","url":"https://csrc.nist.gov/pubs/ir/8547/final","note":"Final October 27, 2026 guidance for post-quantum key-establishment and signature migration.","kind":"standard","supports":["standardization","deployment"]},
     ],
   },
   mldsa87: {
     lastReviewed: "2026-09-17",
-    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication/errata status and final migration guidance.","sourceUrls":["https://csrc.nist.gov/pubs/fips/204/final","https://csrc.nist.gov/pubs/ir/8547/final"]},
+    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication/errata status and final migration guidance. Published FIPS serialization lengths were also checked.","sourceUrls":["https://csrc.nist.gov/pubs/fips/204/final","https://csrc.nist.gov/pubs/ir/8547/final"]},
     sources: [
-      { label: "NIST FIPS 204", url: "https://csrc.nist.gov/pubs/fips/204/final", note: "Defines ML-DSA-87 at NIST security category 5 with a 2,592-byte public key and 4,627-byte signature.", kind: "standard", supports: ["specification", "standardization", "security"], locator: "Sections 5–7" },
+      {"label":"NIST FIPS 204","url":"https://csrc.nist.gov/pubs/fips/204/final","note":"Defines ML-DSA-87 at NIST security category 5 with a 2,592-byte public key and 4,627-byte signature.","kind":"standard","supports":["specification","standardization","security"],"locator":"Sections 5–7"},
       {"label":"NIST IR 8547 (final, October 2026)","url":"https://csrc.nist.gov/pubs/ir/8547/final","note":"Final October 27, 2026 guidance for post-quantum key-establishment and signature migration.","kind":"standard","supports":["standardization","deployment"]},
     ],
   },
   haetae: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"KpqC selection, final competition specifications and current national-standardization status.","sourceUrls":["https://kpqc.or.kr/competition_02.html","https://www.kpqc.or.kr/contents/03_exhibit/sub_03.html","https://www.cryptolab.co.kr/en/blog/5153/"]},
     sources: [
-      { label: "KpqC selection (HAETAE)", url: "https://kpqc.cryptolab.co.kr/", note: "HAETAE selected as a KpqC signature winner (Jan 2025); on the Korean Industrial Standard track.", kind: "analysis", supports: ["security"] },
+      {"label":"KpqC selection (HAETAE)","url":"https://kpqc.cryptolab.co.kr/","note":"HAETAE selected as a KpqC signature winner (Jan 2025); on the Korean Industrial Standard track.","kind":"analysis","supports":["security"]},
+      {"label":"KpqC final selection","url":"https://kpqc.or.kr/competition_02.html","note":"Official competition selection, January 16, 2025.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"KpqC final competition specifications","url":"https://www.kpqc.or.kr/contents/03_exhibit/sub_03.html","note":"Final competition specifications posted January 30, 2026; distinct from a final Korean national standard.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"KpqC national-standardization update","url":"https://www.cryptolab.co.kr/en/blog/5153/","note":"December 8, 2026 designer update describes SMAUG-T national standardization in progress and HAETAE standardization planned for 2027.","kind":"deployment","supports":["standardization"]},
     ],
   },
   falcon512: {
     lastReviewed: "2026-09-17",
-    sourceReview: {"checkedAt":"2026-12-26","scope":"NIST selection and FIPS 206 publication status.","sourceUrls":["https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization"]},
+    sourceReview: {"checkedAt":"2026-12-26","scope":"NIST selection and FIPS 206 development status; Falcon-512 padded signature encoding.","sourceUrls":["https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization","https://falcon-sign.info/impl/falcon.h.html"]},
     sources: [
-      { label: "NIST FN-DSA / FIPS 206 (in development)", url: "https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization", note: "FALCON was selected by NIST. As checked December 26, 2026, NIST describes FIPS 206 as in development; this reference is a status page, not a published draft or final FIPS.", kind: "standard", supports: ["standardization"] },
-      { label: "FALCON specification", url: "https://falcon-sign.info/", note: "Official specification and analysis.", kind: "analysis", supports: ["security"] },
+      {"label":"NIST FN-DSA / FIPS 206 (in development)","url":"https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization","note":"FALCON was selected by NIST. As checked December 26, 2026, NIST describes FIPS 206 as in development; this reference is a status page, not a published draft or final FIPS.","kind":"standard","supports":["standardization"]},
+      {"label":"FALCON specification","url":"https://falcon-sign.info/","note":"Official specification and analysis.","kind":"analysis","supports":["security"]},
+      {"label":"Falcon API signature formats","url":"https://falcon-sign.info/impl/falcon.h.html","note":"Distinguishes variable compressed signatures from padded signatures; Falcon-512 padded signatures occupy 666 bytes.","kind":"deployment","supports":["specification","implementation"]},
     ],
   },
   slh_dsa: {
     lastReviewed: "2026-09-17",
-    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication status, migration guidance, and the exact native libsodium signature parameter set.","sourceUrls":["https://csrc.nist.gov/pubs/fips/205/final","https://csrc.nist.gov/pubs/ir/8547/final","https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE"]},
+    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication status, SHA2-128s serialization lengths, migration guidance and the exact native libsodium parameter set.","sourceUrls":["https://csrc.nist.gov/pubs/fips/205/final","https://csrc.nist.gov/pubs/ir/8547/final","https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE"]},
     sources: [
-      { label: "NIST FIPS 205", url: "https://csrc.nist.gov/pubs/fips/205/final", note: "Stateless hash-based signature standard (SPHINCS+ based).", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"NIST FIPS 205","url":"https://csrc.nist.gov/pubs/fips/205/final","note":"Stateless hash-based signature standard (SPHINCS+ based).","kind":"standard","supports":["specification","standardization"]},
       {"label":"NIST IR 8547 (final, October 2026)","url":"https://csrc.nist.gov/pubs/ir/8547/final","note":"Final October 27, 2026 guidance for post-quantum key-establishment and signature migration.","kind":"standard","supports":["standardization","deployment"]},
       {"label":"libsodium 1.0.23 release","url":"https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE","note":"Released December 21, 2026. Adds SLH-DSA-SHA2-128s in the native library. Other SLH-DSA parameter sets and language bindings require separate support checks.","kind":"deployment","supports":["implementation"]},
     ],
   },
   xmss: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"RFC stream and XMSS-SHA2_10_256 serialization, including its four-byte public-key identifier.","sourceUrls":["https://www.rfc-editor.org/rfc/rfc8391"]},
     sources: [
-      { label: "RFC 8391", url: "https://www.rfc-editor.org/rfc/rfc8391", note: "XMSS: eXtended Merkle Signature Scheme.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "NIST SP 800-208", url: "https://csrc.nist.gov/pubs/sp/800/208/final", note: "Recommendation for stateful hash-based signature schemes.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"RFC 8391","url":"https://www.rfc-editor.org/rfc/rfc8391","note":"XMSS: eXtended Merkle Signature Scheme.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"NIST SP 800-208","url":"https://csrc.nist.gov/pubs/sp/800/208/final","note":"Recommendation for stateful hash-based signature schemes.","kind":"standard","supports":["specification","standardization"]},
     ],
   },
   lms_hss: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"RFC serialization and parameter dependence; generic family sizes are left unspecified.","sourceUrls":["https://www.rfc-editor.org/rfc/rfc8554"]},
     sources: [
-      { label: "RFC 8554", url: "https://www.rfc-editor.org/rfc/rfc8554", note: "Leighton-Micali Hash-Based Signatures (LMS) specification.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "NIST SP 800-208", url: "https://csrc.nist.gov/pubs/sp/800/208/final", note: "Recommendation for stateful hash-based signature schemes (LMS and XMSS).", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "NSA CNSA 2.0 announcement", url: "https://www.nsa.gov/Press-Room/News-Highlights/Article/Article/3148990/announcing-the-commercial-national-security-algorithm-suite-20/", note: "NSA's CNSA 2.0 announcement provides policy context for LMS in software and firmware signing. It does not imply that every HSS profile is approved; current NSA policy must be checked for the deployment at issue.", kind: "standard", supports: ["standardization", "deployment"] },
+      {"label":"RFC 8554","url":"https://www.rfc-editor.org/rfc/rfc8554","note":"Leighton-Micali Hash-Based Signatures (LMS) specification.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"NIST SP 800-208","url":"https://csrc.nist.gov/pubs/sp/800/208/final","note":"Recommendation for stateful hash-based signature schemes (LMS and XMSS).","kind":"standard","supports":["specification","standardization"]},
+      {"label":"NSA CNSA 2.0 announcement","url":"https://www.nsa.gov/Press-Room/News-Highlights/Article/Article/3148990/announcing-the-commercial-national-security-algorithm-suite-20/","note":"NSA's CNSA 2.0 announcement provides policy context for LMS in software and firmware signing. It does not imply that every HSS profile is approved; current NSA policy must be checked for the deployment at issue.","kind":"standard","supports":["standardization","deployment"]},
     ],
   },
   // ─── Hash ────────────────────────────────────────────────────────
@@ -303,8 +347,9 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
   },
   blake2b: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"RFC publication stream and status; algorithm/interface attribution.","sourceUrls":["https://www.rfc-editor.org/rfc/rfc7693"]},
     sources: [
-      { label: "RFC 7693", url: "https://www.rfc-editor.org/rfc/rfc7693", note: "BLAKE2 cryptographic hash and MAC.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"RFC 7693","url":"https://www.rfc-editor.org/rfc/rfc7693","note":"BLAKE2 cryptographic hash and MAC.","kind":"standard","supports":["specification","standardization"]},
     ],
   },
   blake3: {
@@ -329,15 +374,19 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
   },
   kupyna: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"Correct designers' specification citation and the 512-bit internal state of the Kupyna-256 profile.","sourceUrls":["https://eprint.iacr.org/2015/885","https://okazymyrov.github.io/2015/08/29/A-New-Standard-of-Ukraine-The-Kupyna-Hash-Function-article/","https://github.com/Roman-Oliynykov/Kupyna-reference/blob/master/kupyna.c"]},
     sources: [
-      { label: "Kupyna (DSTU 7564:2014)", url: "https://eprint.iacr.org/2015/956", note: "Oliynykov et al. — specification and analysis of the Kupyna hash function, the Ukrainian national standard DSTU 7564:2014.", kind: "analysis", supports: ["security"] },
+      {"label":"Kupyna designers' English specification","url":"https://eprint.iacr.org/2015/885","note":"Oliynykov and coauthors' English presentation of DSTU 7564:2014. Corrects the previously misattributed ePrint identifier.","kind":"standard","supports":["specification"]},
+      {"label":"Designer publication announcement","url":"https://okazymyrov.github.io/2015/08/29/A-New-Standard-of-Ukraine-The-Kupyna-Hash-Function-article/","note":"Identifies the authors' English specification and links the corresponding ePrint paper.","kind":"deployment","supports":["specification"]},
+      {"label":"Kupyna reference implementation","url":"https://github.com/Roman-Oliynykov/Kupyna-reference/blob/master/kupyna.c","note":"KupynaInit selects the 512-bit state for outputs through 256 bits and the 1024-bit state for longer outputs.","kind":"deployment","supports":["specification","implementation"]},
     ],
   },
   // ─── KDF ─────────────────────────────────────────────────────────
   hkdf: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"RFC publication stream and status; algorithm/interface attribution.","sourceUrls":["https://www.rfc-editor.org/rfc/rfc5869"]},
     sources: [
-      { label: "RFC 5869", url: "https://www.rfc-editor.org/rfc/rfc5869", note: "HMAC-based Extract-and-Expand Key Derivation Function.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"RFC 5869","url":"https://www.rfc-editor.org/rfc/rfc5869","note":"HMAC-based Extract-and-Expand Key Derivation Function.","kind":"standard","supports":["specification","standardization"]},
     ],
   },
   argon2_kdf: {
@@ -371,8 +420,8 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
     lastReviewed: "2026-09-17",
     sourceReview: {"checkedAt":"2026-12-26","scope":"NIST publication status and proposed FIPS-to-SP transition.","sourceUrls":["https://csrc.nist.gov/pubs/fips/198-1/final","https://csrc.nist.gov/pubs/sp/800/224/ipd"]},
     sources: [
-      { label: "RFC 2104", url: "https://www.rfc-editor.org/rfc/rfc2104", note: "HMAC: Keyed-Hashing for Message Authentication.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "NIST FIPS 198-1", url: "https://csrc.nist.gov/pubs/fips/198-1/final", note: "The Keyed-Hash Message Authentication Code.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"RFC 2104","url":"https://www.rfc-editor.org/rfc/rfc2104","note":"HMAC: Keyed-Hashing for Message Authentication.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"NIST FIPS 198-1","url":"https://csrc.nist.gov/pubs/fips/198-1/final","note":"The Keyed-Hash Message Authentication Code.","kind":"standard","supports":["specification","standardization"]},
       {"label":"NIST SP 800-224 (initial public draft)","url":"https://csrc.nist.gov/pubs/sp/800/224/ipd","note":"Still an initial public draft as checked December 26, 2026. NIST plans to publish its final version together with withdrawal of FIPS 198-1; the proposal is not a completed replacement.","kind":"standard","supports":["standardization"]},
     ],
   },
@@ -386,15 +435,16 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
     lastReviewed: "2026-09-17",
     sourceReview: {"checkedAt":"2026-12-26","scope":"Current final publication and October 2026 revision-draft status.","sourceUrls":["https://csrc.nist.gov/pubs/sp/800/185/final","https://csrc.nist.gov/pubs/sp/800/185/r1/ipd"]},
     sources: [
-      { label: "NIST SP 800-185", url: "https://csrc.nist.gov/pubs/sp/800/185/final", note: "SHA-3 derived functions: cSHAKE, KMAC, TupleHash, ParallelHash.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"NIST SP 800-185","url":"https://csrc.nist.gov/pubs/sp/800/185/final","note":"SHA-3 derived functions: cSHAKE, KMAC, TupleHash, ParallelHash.","kind":"standard","supports":["specification","standardization"]},
       {"label":"NIST SP 800-185 Rev. 1 (initial public draft)","url":"https://csrc.nist.gov/pubs/sp/800/185/r1/ipd","note":"Published October 8, 2026; comment period closed December 7. Proposes streaming XOF interfaces while retaining equivalent single-call functions. The December 2016 publication remains the final standard.","kind":"standard","supports":["standardization","implementation"]},
     ],
   },
   poly1305: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"RFC publication stream and status; algorithm/interface attribution.","sourceUrls":["https://www.rfc-editor.org/rfc/rfc8439"]},
     sources: [
-      { label: "RFC 8439", url: "https://www.rfc-editor.org/rfc/rfc8439", note: "Poly1305 as part of ChaCha20-Poly1305 AEAD.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "Bernstein 2005", url: "https://cr.yp.to/mac/poly1305-20050329.pdf", note: "Original Poly1305-AES paper.", kind: "analysis", supports: ["security"] },
+      {"label":"RFC 8439","url":"https://www.rfc-editor.org/rfc/rfc8439","note":"Poly1305 as part of ChaCha20-Poly1305 AEAD.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"Bernstein 2005","url":"https://cr.yp.to/mac/poly1305-20050329.pdf","note":"Original Poly1305-AES paper.","kind":"analysis","supports":["security"]},
     ],
   },
   siphash: {
@@ -644,9 +694,10 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
   // ─── Threshold Signatures ────────────────────────────────────────
   frost: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"RFC publication stream and status; algorithm/interface attribution.","sourceUrls":["https://www.rfc-editor.org/rfc/rfc9591"]},
     sources: [
-      { label: "RFC 9591", url: "https://www.rfc-editor.org/rfc/rfc9591", note: "The Flexible Round-Optimized Schnorr Threshold (FROST) Protocol. IETF standard, June 2024.", kind: "standard", supports: ["specification", "standardization"] },
-      { label: "Komlo & Goldberg 2020", url: "https://eprint.iacr.org/2020/852", note: "FROST: Flexible Round-Optimized Schnorr Threshold Signatures. Original academic paper.", kind: "analysis", supports: ["security"] },
+      {"label":"RFC 9591","url":"https://www.rfc-editor.org/rfc/rfc9591","note":"The Flexible Round-Optimized Schnorr Threshold (FROST) Protocol. IRTF/CFRG Informational RFC, June 2024.","kind":"standard","supports":["specification","standardization"]},
+      {"label":"Komlo & Goldberg 2020","url":"https://eprint.iacr.org/2020/852","note":"FROST: Flexible Round-Optimized Schnorr Threshold Signatures. Original academic paper.","kind":"analysis","supports":["security"]},
     ],
   },
   gg20: {
@@ -679,7 +730,7 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
     lastReviewed: "2026-09-17",
     sourceReview: {"checkedAt":"2026-12-26","scope":"DRBG/RBG publication status and November–December 2026 CMVP implementation guidance.","sourceUrls":["https://csrc.nist.gov/pubs/sp/800/90/a/r1/final","https://csrc.nist.gov/pubs/sp/800/90/c/final","https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-announcements"]},
     sources: [
-      { label: "NIST SP 800-90A Rev 1", url: "https://csrc.nist.gov/pubs/sp/800/90/a/r1/final", note: "Recommendation for Random Number Generation Using Deterministic Random Bit Generators. HMAC_DRBG construction.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"NIST SP 800-90A Rev 1","url":"https://csrc.nist.gov/pubs/sp/800/90/a/r1/final","note":"Recommendation for Random Number Generation Using Deterministic Random Bit Generators. HMAC_DRBG construction.","kind":"standard","supports":["specification","standardization"]},
       {"label":"NIST SP 800-90C (final)","url":"https://csrc.nist.gov/pubs/sp/800/90/c/final","note":"Final September 25, 2025. Specifies RBG constructions that combine SP 800-90A DRBG mechanisms with SP 800-90B entropy sources; it complements the DRBG mechanism specification.","kind":"standard","supports":["standardization","implementation"]},
       {"label":"CMVP implementation-guidance updates","url":"https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-announcements","note":"The November 20 and December 3, 2026 updates add and clarify SP 800-90C RBG implementation guidance (D.T and D.U). Consult the applicable module-validation requirements; publication of an algorithm does not itself validate a module.","kind":"standard","supports":["implementation"]},
     ],
@@ -688,7 +739,7 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
     lastReviewed: "2026-09-17",
     sourceReview: {"checkedAt":"2026-12-26","scope":"DRBG/RBG publication status and November–December 2026 CMVP implementation guidance.","sourceUrls":["https://csrc.nist.gov/pubs/sp/800/90/a/r1/final","https://csrc.nist.gov/pubs/sp/800/90/c/final","https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-announcements"]},
     sources: [
-      { label: "NIST SP 800-90A Rev 1", url: "https://csrc.nist.gov/pubs/sp/800/90/a/r1/final", note: "CTR_DRBG using AES-256. Performance-optimized NIST-approved DRBG construction.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"NIST SP 800-90A Rev 1","url":"https://csrc.nist.gov/pubs/sp/800/90/a/r1/final","note":"CTR_DRBG using AES-256. Performance-optimized NIST-approved DRBG construction.","kind":"standard","supports":["specification","standardization"]},
       {"label":"NIST SP 800-90C (final)","url":"https://csrc.nist.gov/pubs/sp/800/90/c/final","note":"Final September 25, 2025. Specifies RBG constructions that combine SP 800-90A DRBG mechanisms with SP 800-90B entropy sources; it complements the DRBG mechanism specification.","kind":"standard","supports":["standardization","implementation"]},
       {"label":"CMVP implementation-guidance updates","url":"https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-announcements","note":"The November 20 and December 3, 2026 updates add and clarify SP 800-90C RBG implementation guidance (D.T and D.U). Consult the applicable module-validation requirements; publication of an algorithm does not itself validate a module.","kind":"standard","supports":["implementation"]},
     ],
@@ -697,7 +748,7 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
     lastReviewed: "2026-09-17",
     sourceReview: {"checkedAt":"2026-12-26","scope":"DRBG/RBG publication status and November–December 2026 CMVP implementation guidance.","sourceUrls":["https://csrc.nist.gov/pubs/sp/800/90/a/r1/final","https://csrc.nist.gov/pubs/sp/800/90/c/final","https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-announcements"]},
     sources: [
-      { label: "NIST SP 800-90A Rev 1", url: "https://csrc.nist.gov/pubs/sp/800/90/a/r1/final", note: "Hash_DRBG construction using SHA-256 or SHA-512 as the underlying hash.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"NIST SP 800-90A Rev 1","url":"https://csrc.nist.gov/pubs/sp/800/90/a/r1/final","note":"Hash_DRBG construction using SHA-256 or SHA-512 as the underlying hash.","kind":"standard","supports":["specification","standardization"]},
       {"label":"NIST SP 800-90C (final)","url":"https://csrc.nist.gov/pubs/sp/800/90/c/final","note":"Final September 25, 2025. Specifies RBG constructions that combine SP 800-90A DRBG mechanisms with SP 800-90B entropy sources; it complements the DRBG mechanism specification.","kind":"standard","supports":["standardization","implementation"]},
       {"label":"CMVP implementation-guidance updates","url":"https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-announcements","note":"The November 20 and December 3, 2026 updates add and clarify SP 800-90C RBG implementation guidance (D.T and D.U). Consult the applicable module-validation requirements; publication of an algorithm does not itself validate a module.","kind":"standard","supports":["implementation"]},
     ],
@@ -711,9 +762,10 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
   },
   fortuna: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"FreeBSD kernel RNG deployment attribution; no claim about userland arc4random.","sourceUrls":["https://man.freebsd.org/cgi/man.cgi?query=random&sektion=4"]},
     sources: [
-      { label: "Ferguson & Schneier 2003", url: "https://www.schneier.com/books/practical-cryptography/", note: "Practical Cryptography (Wiley). Chapters 9–10 specify the Fortuna PRNG design with 32 entropy pools.", kind: "analysis", supports: ["security"] },
-      { label: "FreeBSD arc4random / Fortuna", url: "https://man.freebsd.org/cgi/man.cgi?query=random&sektion=4", note: "FreeBSD kernel Fortuna-based CSPRNG implementation documentation.", kind: "deployment", supports: ["deployment", "implementation"] },
+      {"label":"Ferguson & Schneier 2003","url":"https://www.schneier.com/books/practical-cryptography/","note":"Practical Cryptography (Wiley). Chapters 9–10 specify the Fortuna PRNG design with 32 entropy pools.","kind":"analysis","supports":["security"]},
+      {"label":"FreeBSD random(4)","url":"https://man.freebsd.org/cgi/man.cgi?query=random&sektion=4","note":"FreeBSD kernel Fortuna-based CSPRNG implementation documentation.","kind":"deployment","supports":["deployment","implementation"]},
     ],
   },
 };

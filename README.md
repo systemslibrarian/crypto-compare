@@ -273,10 +273,12 @@ The project is grounded in:
 
 See [docs/data-sources.md](docs/data-sources.md) and [src/data/provenance.ts](src/data/provenance.ts) for the source backbone.
 
-The December 26, 2026 source refresh adds scoped publication-status and official
-implementation checks for 15 entries, plus current PyCA, Go, and Bouncy Castle
-release references. Source-check dates, broader record-review dates, and original
-publication dates remain separate. The About page summarizes the new references.
+The December 26, 2026 source refresh records scoped publication, serialization,
+and implementation-source checks for 46 algorithm entries and an upstream API /
+documentation review of all 58 implementation mappings. It corrects cipher-mode
+classification, parameter-specific lengths, RFC streams, library APIs, and deployment
+examples. Source-check dates, broader record-review dates, and publication dates remain
+separate. See the [review and correction record](docs/source-review-2026-12-26.md).
 
 ### Where Reasonable Experts May Disagree
 

@@ -15,6 +15,7 @@ type Scenario = {
   whenChanges: string;
   /** Algorithm IDs for linking */
   algoIds: string[];
+  sources?: { label: string; url: string }[];
 };
 
 const SCENARIOS: Scenario[] = [
@@ -48,62 +49,109 @@ const SCENARIOS: Scenario[] = [
     algoIds: ["xchacha20poly", "mlkem768", "mldsa65", "hkdf", "sha256"],
   },
   {
-    icon: "🔑",
-    title: "Password Storage / Authentication",
-    goal: "Store user passwords so that even if the database is stolen, attackers cannot recover plaintext passwords. Resist GPU, ASIC, and brute-force attacks.",
-    stack: [
-      "Password hashing → Argon2id (primary choice)",
-      "Fallback → bcrypt (if Argon2 unavailable)",
-      "CSPRNG → ChaCha20-DRBG or HMAC-DRBG (salt generation)",
+    "icon": "🔑",
+    "title": "Password Storage / Authentication",
+    "goal": "Store salted password hashes using a maintained password-hashing implementation, with parameters calibrated for the deployment.",
+    "stack": [
+      "Password hashing → Argon2id with explicitly recorded parameters",
+      "Fallback → scrypt; bcrypt for legacy compatibility",
+      "Compliance → PBKDF2 through an applicable validated module when required by policy",
+      "Salt generation → The platform's cryptographic random API or the password library's salt generator"
     ],
-    why: [
-      "Argon2id is memory-hard AND GPU/ASIC-resistant — it forces attackers to use large amounts of RAM per guess, making parallel cracking prohibitively expensive.",
-      "Argon2id combines Argon2i (side-channel resistant) and Argon2d (data-dependent hardness) — best of both.",
-      "Memory hardness is the critical property: bcrypt and PBKDF2 can be parallelized on GPUs. Argon2id cannot without matching memory per core.",
-      "OWASP recommends Argon2id with ≥19 MiB memory, ≥2 iterations, 1 degree of parallelism as the minimum configuration.",
+    "why": [
+      "Use a maintained Argon2id implementation and record memory, time and parallelism parameters.",
+      "Benchmark latency and memory on production hardware, including concurrent login load.",
+      "OWASP currently gives 19 MiB memory, 2 iterations and parallelism 1 as one minimum Argon2id configuration; review current guidance when deploying.",
+      "Use the library's encoded hash format so the algorithm, salt and parameters can be stored and upgraded together."
     ],
-    realWorld: [
-      "1Password (Argon2id for master password derivation)",
-      "Bitwarden (Argon2id, migrated from PBKDF2)",
-      "PHP password_hash() default (bcrypt, Argon2id option)",
-      "Linux /etc/shadow (supports Argon2id via libcrypt2)",
+    "realWorld": [
+      "1Password documents PBKDF2-HMAC-SHA256 for account-password derivation, combined with its Secret Key design.",
+      "Bitwarden supports PBKDF2 and optional Argon2id; check the account's configured KDF.",
+      "PHP offers PASSWORD_ARGON2ID where Argon2 support is available; PASSWORD_DEFAULT currently uses bcrypt."
     ],
-    avoid: [
-      "Never use MD5, SHA-1, or SHA-256 alone for passwords — they are fast hashes, not password hashes. An attacker with a GPU can try billions per second.",
-      "Don't use PBKDF2 for new systems — it lacks memory hardness and can be massively parallelized on GPUs and ASICs.",
-      "Don't use a fixed salt or no salt — every password must have a unique random salt to prevent rainbow table attacks.",
+    "avoid": [
+      "Do not use a fast general-purpose hash alone for password storage.",
+      "Do not treat an algorithm name as proof of FIPS validation; check the module, version, configuration and applicable policy.",
+      "Use a fresh salt per password and the password-hashing library's verification API."
     ],
-    whenChanges: "No foreseeable change. Argon2id won the Password Hashing Competition and remains the best choice. Tune memory/iteration parameters upward as hardware improves.",
-    algoIds: ["argon2id", "bcrypt", "chacha20_drbg", "hmac_drbg"],
+    "whenChanges": "Review current maintainer guidance, compliance requirements and production resource limits. Upgrade stored parameter settings through a tested rehash-on-login or migration process.",
+    "algoIds": [
+      "argon2id",
+      "scrypt_pw",
+      "bcrypt",
+      "pbkdf2_pw"
+    ],
+    "sources": [
+      {
+        "label": "OWASP password storage",
+        "url": "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html"
+      },
+      {
+        "label": "1Password KDF",
+        "url": "https://support.1password.com/1password-security/"
+      },
+      {
+        "label": "Bitwarden KDF options",
+        "url": "https://bitwarden.com/help/kdf-algorithms/"
+      },
+      {
+        "label": "PHP password_hash",
+        "url": "https://www.php.net/manual/en/function.password-hash.php"
+      }
+    ]
   },
   {
-    icon: "📁",
-    title: "Encrypting Files at Rest",
-    goal: "Protect files stored on disk, in cloud storage, or in backups. Ensure confidentiality and integrity so tampered files are detected.",
-    stack: [
-      "Encryption → AES-256-GCM (with AES-NI) or XChaCha20-Poly1305 (without hardware acceleration)",
-      "Key derivation → HKDF (from a master key) or Argon2id (from a passphrase)",
-      "CSPRNG → HMAC-DRBG or CTR-DRBG (IV/nonce generation)",
+    "icon": "📁",
+    "title": "Encrypting Files at Rest",
+    "goal": "Protect files stored on disk, in cloud storage, or in backups. Ensure confidentiality and integrity so tampered files are detected.",
+    "stack": [
+      "File encryption → A maintained authenticated file format using a supported AEAD",
+      "Key derivation → The format's HKDF or password-KDF profile",
+      "Randomness → The platform's cryptographic random API and the format's nonce rules"
     ],
-    why: [
-      "AES-256-GCM provides authenticated encryption with hardware acceleration (AES-NI) — encrypts at ~1 cycle/byte on modern CPUs.",
-      "XChaCha20-Poly1305's 192-bit nonce is ideal for at-rest encryption where nonces are generated randomly rather than counted — no birthday collision risk.",
-      "Authenticated encryption (GCM/Poly1305) detects tampering automatically. Never encrypt without authentication.",
-      "HKDF derives per-file keys from a single master key, limiting blast radius if one file key is exposed.",
+    "why": [
+      "AES-GCM can use hardware acceleration on supported processors; benchmark the actual library and message sizes.",
+      "XChaCha20-Poly1305's 192-bit nonce permits securely generated random nonces with negligible collision probability. Follow the library's key and nonce requirements.",
+      "An authenticated file format must define how chunks, ordering, metadata and completion are verified.",
+      "A format may derive per-file keys from a master key; follow its exact derivation and key-separation rules."
     ],
-    realWorld: [
-      "BitLocker (AES-256 in XTS mode for full-disk encryption)",
-      "FileVault (AES-256-XTS)",
-      "Recipient-encrypted file formats may depend on classical public keys even when their payload cipher is strong. Check the actual recipient profile and its migration support.",
-      "Rclone crypt (XChaCha20-Poly1305 for cloud file encryption)",
+    "realWorld": [
+      "Rclone crypt uses XSalsa20 plus Poly1305 for file-content encryption.",
+      "BitLocker supports configurable XTS-AES-128 and XTS-AES-256; FileVault uses AES-XTS volume encryption. These are volume-encryption examples, not authenticated file formats.",
+      "Recipient-encrypted file formats can have separate public-key wrapping and recovery dependencies. Check the actual recipient profile and migration support."
     ],
-    avoid: [
+    "avoid": [
       "Never use ECB mode — it leaks patterns in plaintext. The ECB penguin is a famous demonstration.",
       "Don't use AES-CBC without a separate MAC — CBC alone provides no integrity protection and is vulnerable to padding oracle attacks.",
-      "Don't reuse nonces/IVs with AES-GCM — a single nonce reuse is a catastrophic failure that leaks the authentication key.",
+      "Don't reuse nonces/IVs with AES-GCM — a single nonce reuse is a catastrophic failure that leaks the authentication key."
     ],
-    whenChanges: "Inventory public-key wrapping and recovery dependencies now. Prefer an application-supported PQ/hybrid recipient format where available; do not invent a file-key wrapping combiner. Document any temporary classical compatibility exception.",
-    algoIds: ["aes256gcm", "xchacha20poly", "hkdf", "argon2_kdf", "hmac_drbg", "ctr_drbg"],
+    "whenChanges": "Inventory public-key wrapping and recovery dependencies now. Prefer an application-supported PQ/hybrid recipient format where available; do not invent a file-key wrapping combiner. Document any temporary classical compatibility exception.",
+    "algoIds": [
+      "aes256gcm",
+      "xchacha20poly",
+      "hkdf",
+      "argon2_kdf",
+      "hmac_drbg",
+      "ctr_drbg"
+    ],
+    "sources": [
+      {
+        "label": "Rclone crypt format",
+        "url": "https://rclone.org/crypt/"
+      },
+      {
+        "label": "BitLocker configuration",
+        "url": "https://learn.microsoft.com/en-us/windows/security/operating-system-security/data-protection/bitlocker/configure"
+      },
+      {
+        "label": "FileVault volume encryption",
+        "url": "https://support.apple.com/guide/security/volume-encryption-with-filevault-sec4c6dc1b6e/1/web/1"
+      },
+      {
+        "label": "XChaCha nonce guidance",
+        "url": "https://doc.libsodium.org/secret-key_cryptography/aead/chacha20-poly1305/xchacha20-poly1305_construction"
+      }
+    ]
   },
   {
     icon: "🌐",
@@ -182,7 +230,7 @@ const SCENARIOS: Scenario[] = [
     ],
     realWorld: [
       "Git commit/tag signing (GPG/SSH signatures using Ed25519)",
-      "AWS API Signature v4 (HMAC-SHA-256 for API request signing)",
+      "AWS API Signature v4 uses HMAC-SHA-256 request authentication: a symmetric MAC, not a public-key digital signature.",
       "Sigstore/cosign (code signing for containers and software supply chains)",
       "PDF document signing: the viewer, signing format, timestamp service, and CA chain must all support the selected profile.",
     ],
@@ -223,65 +271,106 @@ const SCENARIOS: Scenario[] = [
     algoIds: ["mlkem768", "hkdf", "mldsa65"],
   },
   {
-    icon: "📱",
-    title: "Low-Power / Mobile Devices",
-    goal: "Provide strong encryption on devices with limited battery, CPU, and memory — phones, IoT sensors, wearables, embedded systems.",
-    stack: [
-      "Encryption → ChaCha20-Poly1305 (constant-time, no AES-NI needed)",
-      "KEM → ML-KEM-768 (small ciphertexts, fast on ARM)",
-      "Signatures → ML-DSA-44 (smallest PQ signature parameter set)",
-      "Hash → BLAKE3 or SHA-256 (fast on ARM)",
-      "MAC → Poly1305 or SipHash (fast, constant-time)",
+    "icon": "📱",
+    "title": "Low-Power / Mobile Devices",
+    "goal": "Provide strong encryption on devices with limited battery, CPU, and memory — phones, IoT sensors, wearables, embedded systems.",
+    "stack": [
+      "Encryption → The protocol's supported AEAD, benchmarked on the target device",
+      "KEM → A supported ML-KEM profile with measured key, ciphertext and memory costs",
+      "Signatures → A supported ML-DSA profile; ML-DSA-44 has the smallest signatures within the ML-DSA family",
+      "Hash and authentication → Follow the protocol's specified construction"
     ],
-    why: [
-      "ChaCha20-Poly1305 often outperforms AES on devices without hardware AES acceleration. Its ARX design avoids key-dependent lookup tables and makes constant-time software practical, but the complete implementation still requires side-channel review.",
-      "ML-KEM-768 ciphertexts are only ~1088 bytes — much smaller than Classic McEliece, practical for bandwidth-constrained IoT.",
-      "BLAKE3 is extremely fast in software on ARM processors — 2–4× faster than SHA-256 without hardware acceleration.",
-      "All recommended primitives here are constant-time, avoiding timing side-channels that are especially dangerous on shared-hardware IoT platforms.",
+    "why": [
+      "Choose maintained implementations with documented constant-time behavior for the target platform.",
+      "ML-KEM-768 uses a 1,184-byte public key and a 1,088-byte ciphertext. Assess both key distribution and ciphertext traffic.",
+      "AES implementations can use ARMv8 or x86 acceleration; maintained libraries can also provide constant-time portable software backends.",
+      "Measure memory, battery use, latency and throughput on the actual processor and library version."
     ],
-    realWorld: [
-      "WireGuard on iOS/Android (ChaCha20-Poly1305 + Curve25519)",
-      "Signal on mobile (ChaCha20-Poly1305 for message encryption)",
-      "ARM TrustZone / Apple Secure Enclave (hardware crypto acceleration)",
-      "Matter smart home protocol (uses NIST P-256 + AES-CCM for IoT device auth)",
+    "realWorld": [
+      "WireGuard uses ChaCha20-Poly1305 and Curve25519 in its published protocol; these components have separate roles.",
+      "Signal's published Double Ratchet specification defines its own authenticated message-encryption profile. Do not infer its cipher from a generic mobile recommendation."
     ],
-    avoid: [
-      "Don't use software AES without AES-NI — it's slower AND leaks timing information through cache access patterns.",
-      "Don't use Classic McEliece on constrained devices — public keys are 200+ KB, impractical for IoT.",
-      "Don't use RSA on embedded systems — key generation is slow and keys are large.",
+    "avoid": [
+      "Do not infer timing behavior from an algorithm name or from the absence of AES-NI; check the actual implementation and processor.",
+      "Do not compare KEMs using ciphertext size alone; include public keys, memory and protocol overhead.",
+      "Do not substitute a standalone MAC for the authenticated-encryption construction required by the protocol."
     ],
-    whenChanges: "If the target device has AES-NI or ARM AES extensions (most modern phones do), AES-256-GCM is equally good. Check your target hardware.",
-    algoIds: ["chacha20poly", "mlkem768", "mldsa44", "blake3", "poly1305", "siphash"],
+    "whenChanges": "Reassess the choice when hardware, library support, protocol requirements or supported parameter sets change.",
+    "algoIds": [
+      "chacha20poly",
+      "aes256gcm",
+      "mlkem768",
+      "mldsa44",
+      "sha256"
+    ],
+    "sources": [
+      {
+        "label": "FIPS 203 sizes",
+        "url": "https://csrc.nist.gov/pubs/fips/203/final"
+      },
+      {
+        "label": "RustCrypto AES backends",
+        "url": "https://docs.rs/aes/latest/aes/"
+      },
+      {
+        "label": "WireGuard protocol",
+        "url": "https://www.wireguard.com/protocol/"
+      },
+      {
+        "label": "Signal Double Ratchet",
+        "url": "https://signal.org/docs/specifications/doubleratchet/"
+      }
+    ]
   },
   {
-    icon: "⚡",
-    title: "High-Performance Systems (Throughput Critical)",
-    goal: "Maximize encryption throughput for high-bandwidth applications — CDNs, database encryption, video streaming, financial trading systems.",
-    stack: [
-      "Encryption → AES-256-GCM with AES-NI (~1 cycle/byte, ~10+ GB/s on modern CPUs)",
-      "CSPRNG → CTR-DRBG (AES-256) (fastest NIST-approved DRBG with AES-NI, ~1–2 GB/s)",
-      "Hash → SHA-256 with SHA-NI or BLAKE3 (parallelizable, ~GB/s throughput)",
-      "MAC → CMAC-AES-256 (hardware accelerated) or KMAC256",
+    "icon": "⚡",
+    "title": "High-Performance Systems (Throughput Critical)",
+    "goal": "Maximize encryption throughput for high-bandwidth applications — CDNs, database encryption, video streaming, financial trading systems.",
+    "stack": [
+      "Encryption → A supported AEAD measured on representative workloads",
+      "Randomness → The platform's cryptographic random API or applicable validated module",
+      "Hashing → A supported implementation using available hardware or parallelism",
+      "Key establishment → The protocol's supported parameter set and interoperability requirements"
     ],
-    why: [
-      "AES-256-GCM with AES-NI achieves ~1 cycle/byte — encrypting 10+ GB/s on a single core. No software cipher comes close.",
-      "CTR-DRBG with AES-NI provides the fastest NIST-approved random number generation — critical for TLS session key generation at scale.",
-      "SHA-256 with Intel SHA Extensions (SHA-NI) achieves hardware-accelerated hashing. BLAKE3 achieves comparable throughput through parallelism.",
-      "Hardware acceleration is the critical difference — all recommendations assume AES-NI and SHA-NI are available on the target platform.",
+    "why": [
+      "Compare AES-GCM and ChaCha20-Poly1305 on the target processor, selected library and representative message sizes.",
+      "Record the processor, library version, compiler, thread count, buffer sizes and whether measurements include authentication.",
+      "Measure complete request latency as well as bulk throughput; key establishment, storage and networking can have different costs.",
+      "Hardware acceleration often favors AES-GCM, but an unspecified cycles-per-byte figure is not a portable performance guarantee."
     ],
-    realWorld: [
-      "Cloudflare (AES-256-GCM for TLS termination on millions of connections simultaneously)",
-      "Netflix (AES for DRM and content encryption in transit)",
-      "Database TDE (Transparent Data Encryption — AES-256 in SQL Server, PostgreSQL, Oracle)",
-      "NVMe self-encrypting drives (AES-256-XTS at hardware line speed)",
+    "realWorld": [
+      "TLS termination: benchmark the cipher suites and key-establishment groups your service actually negotiates.",
+      "Database and storage encryption: check the product's supported mode and authentication properties.",
+      "Streaming encryption: measure the authenticated file or transport format, including framing and tag overhead."
     ],
-    avoid: [
-      "Don't use ChaCha20 when AES-NI is available — it's 2–4× slower than hardware AES.",
-      "Don't use RSA for per-request operations — it's orders of magnitude slower than symmetric crypto.",
-      "Don't encrypt without authentication (use AEAD modes only) — the performance cost of authentication is negligible compared to debugging integrity failures.",
+    "avoid": [
+      "Do not publish a universal AES-versus-ChaCha speed ratio without a reproducible benchmark.",
+      "Do not change protocol parameters solely for speed without checking policy and peer support.",
+      "Include authentication and verification in end-to-end measurements."
     ],
-    whenChanges: "If PQ key exchange overhead becomes a bottleneck, evaluate ML-KEM-512 (NIST Level 1) for reduced latency at slightly lower security margin.",
-    algoIds: ["aes256gcm", "ctr_drbg", "sha256", "blake3", "cmac_aes", "kmac256"],
+    "whenChanges": "Repeat measurements after a material hardware, compiler, library or workload change; preserve the benchmark configuration with the results.",
+    "algoIds": [
+      "aes256gcm",
+      "ctr_drbg",
+      "sha256",
+      "blake3",
+      "cmac_aes",
+      "kmac256"
+    ],
+    "sources": [
+      {
+        "label": "OpenSSL speed methodology",
+        "url": "https://docs.openssl.org/3.6/man1/openssl-speed/"
+      },
+      {
+        "label": "Go AES architecture notes",
+        "url": "https://pkg.go.dev/crypto/aes"
+      },
+      {
+        "label": "RustCrypto AES backends",
+        "url": "https://docs.rs/aes/latest/aes/"
+      }
+    ]
   },
   {
     icon: "🎭",
@@ -289,7 +378,7 @@ const SCENARIOS: Scenario[] = [
     goal: "Prove something is true without revealing the underlying data — e.g., prove you're over 18 without revealing your birthday, or prove a transaction is valid without revealing the amount.",
     stack: [
       "General-purpose ZKP → Groth16 (if trusted setup is acceptable, smallest proofs)",
-      "Transparent ZKP → PLONK (universal trusted setup, reusable across circuits)",
+      "Universal setup → PLONK (updatable trusted setup, reusable across circuits)",
       "No trusted setup → zk-STARKs (transparent, post-quantum safe, larger proofs)",
       "Range proofs → Bulletproofs (no trusted setup, logarithmic proof size)",
       "Supporting hash → SHA-256 or Poseidon (ZK-friendly)",
@@ -380,6 +469,18 @@ export default function UseCaseGuide() {
             <div style={{ fontSize: "12px", fontWeight: 700, color: "var(--color-badge-yellow-text)", textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: "4px" }}>When This Changes</div>
             <p style={{ margin: 0, color: "var(--color-text-muted)", fontSize: "13px", lineHeight: 1.6 }}>{s.whenChanges}</p>
           </div>
+
+          {s.sources && (
+            <p style={{ color: "var(--color-text-muted)", fontSize: "12px", lineHeight: 1.7 }}>
+              Sources checked December 26, 2026:{" "}
+              {s.sources.map((source, index) => (
+                <span key={source.url}>
+                  {index > 0 && " · "}
+                  <a href={source.url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--color-text-accent-bright)" }}>{source.label}</a>
+                </span>
+              ))}
+            </p>
+          )}
 
           <div style={{ display: "flex", flexWrap: "wrap", gap: "6px", marginTop: "10px" }}>
             {s.algoIds.map((id) => (

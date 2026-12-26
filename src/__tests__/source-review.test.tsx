@@ -30,17 +30,20 @@ describe("scoped source checks", () => {
       for (const url of entry.sourceReview.sourceUrls) expect(citedUrls.has(url)).toBe(true);
     }
     expect(validateAlgorithms(dataset)).toEqual([]);
-    expect(validateAlgorithms([{
-      ...dataset[0],
-      sourceReview: { checkedAt: "invalid", scope: "", sourceUrls: [] },
-    }]).length).toBeGreaterThan(0);
+    const invalid = dataset.map((entry, index) => index === 0
+      ? { ...entry, sourceReview: { checkedAt: "invalid", scope: "", sourceUrls: [] } }
+      : entry);
+    const errors = validateAlgorithms(invalid);
+    expect(errors.some((error) => error.includes("sourceReview.checkedAt"))).toBe(true);
+    expect(errors.some((error) => error.includes("sourceReview.scope"))).toBe(true);
+    expect(errors.some((error) => error.includes("sourceReview.sourceUrls"))).toBe(true);
   });
 
   it("aggregates partial coverage without moving the broader review window", () => {
     const snapshot = summarizeReviewWindow(dataset);
     expect(snapshot.latest).toBe("2026-09-17");
     expect(snapshot.latestSourceReview).toBe("2026-12-26");
-    expect(snapshot.sourceReviewCoverage).toBe(15);
+    expect(snapshot.sourceReviewCoverage).toBe(46);
     expect(snapshot.sourceReviewCoverage).toBeLessThan(snapshot.coverage);
   });
 

@@ -161,6 +161,7 @@ export type AlgorithmBase = {
 export type SymmetricAlgorithm = AlgorithmBase & {
   category: "symmetric";
   keySize: number;
+  /** Bits. Zero denotes no intrinsic nonce for a bare block cipher; its selected mode defines the IV/nonce. */
   nonceSize: number;
   tagSize: number | null;
   blockSize: number | null;
