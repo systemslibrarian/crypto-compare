@@ -9,6 +9,10 @@ const publicDomain = (await readFile(new URL("../public/CNAME", import.meta.url)
 assert.equal(publicDomain, rootDomain, "Root and public CNAME files must agree");
 assert.match(rootDomain, /^[a-z0-9.-]+$/i, "CNAME must contain a hostname");
 const origin = new URL(`https://${rootDomain}/`);
+const expectedGeneratedAt = process.env.EXPECTED_DATASET_GENERATED_AT;
+assert.equal(typeof expectedGeneratedAt, "string", "The workflow must supply its artifact's dataset timestamp");
+assert.ok(Number.isFinite(Date.parse(expectedGeneratedAt)), "Expected dataset timestamp must be valid");
+assert.equal(new Date(expectedGeneratedAt).toISOString(), expectedGeneratedAt, "Expected timestamp must be canonical ISO UTC");
 const versionPattern = pkg.version.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const pageVersion = new RegExp(`dataset\\s+v\\s*${versionPattern}(?![\\d.])`, "i");
 
@@ -35,7 +39,7 @@ async function verify(attempt) {
   ]);
   for (const envelope of [index, algorithms, implementations]) {
     assert.equal(envelope.version, pkg.version, "Public dataset version differs from this release");
-    assert.equal(envelope.generatedAt, index.generatedAt, "Public JSON files come from different builds");
+    assert.equal(envelope.generatedAt, expectedGeneratedAt, "Public JSON does not match this deployment artifact");
   }
   assert.ok(Array.isArray(algorithms.data), "Algorithms payload must be an array");
   assert.ok(Array.isArray(implementations.data), "Implementations payload must be an array");
