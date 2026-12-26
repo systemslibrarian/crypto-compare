@@ -27,8 +27,23 @@ describe("implementation evidence", () => {
   it("gives every entry sourced, dated version context without calling it an audit", () => {
     expect(IMPLEMENTATIONS).toHaveLength(58);
     expect(validateImplementationCatalog(IMPLEMENTATIONS)).toEqual([]);
-    expect(IMPLEMENTATIONS.every((entry) => entry.versionContext.checked === "2026-09-18")).toBe(true);
+    expect(IMPLEMENTATIONS.every((entry) => /^\d{4}-\d{2}-\d{2}$/.test(entry.versionContext.checked))).toBe(true);
     expect(IMPLEMENTATIONS.every((entry) => entry.versionContext.url.startsWith("https://"))).toBe(true);
+  });
+
+  it("dates verified release contexts independently from catalog checks", () => {
+    const refreshed = IMPLEMENTATIONS.filter((entry) =>
+      (entry.ecosystem === "python" && entry.packageName === "cryptography") ||
+      (entry.ecosystem === "go" && entry.packageName === "stdlib") ||
+      (entry.ecosystem === "java" && entry.packageName === "org.bouncycastle:bcprov-jdk18on"),
+    );
+    expect(refreshed.length).toBeGreaterThan(0);
+    expect(refreshed.every((entry) => entry.versionContext.checked === "2026-12-26")).toBe(true);
+    expect(refreshed.every((entry) => entry.lastChecked === "2026-09-17")).toBe(true);
+    expect(IMPLEMENTATIONS.find((entry) => entry.packageName === "ring")?.versionContext.checked).toBe("2026-09-18");
+    expect(new Set(refreshed.map((entry) => entry.versionContext.label))).toEqual(new Set([
+      "cryptography 51.0.1", "Go 1.27.5 stdlib", "Bouncy Castle 1.87",
+    ]));
   });
 
   it("keeps the lightweight card counts synchronized with the full catalog", () => {

@@ -47,6 +47,12 @@ export type AlgorithmSource = {
   locator?: string;
 };
 
+export type SourceReview = {
+  checkedAt: string;
+  scope: string;
+  sourceUrls: string[];
+};
+
 export type EstimationBasis = "exact" | "conservative" | "estimated" | "speculative";
 
 export type SecurityEstimation = {
@@ -139,6 +145,7 @@ export type AlgorithmBase = {
   countryTag?: string;
   sources?: AlgorithmSource[];
   lastReviewed?: string;
+  sourceReview?: SourceReview;
   advisoryContext?: AlgorithmAdvisoryContext;
   advisoryReviewedAt?: string;
   wrongChoiceConsequence?: {

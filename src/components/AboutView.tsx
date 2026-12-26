@@ -149,10 +149,24 @@ export default function AboutView() {
             <p>Read the <Link href="/advisories" style={linkStyle}>December 2026 advisory and primary sources</Link>. Scope matters: CA-chain policy, endpoint authentication, hybrid key agreement, and symmetric encryption require separate assessments.</p>
           </Section>
 
+          <Section title="December 2026 source update">
+            <p>Checked December 26, 2026. This refresh covers publication status, official implementation guidance, and upstream release references.</p>
+            <ul style={ulStyle}>
+              <li><a href="https://csrc.nist.gov/pubs/ir/8547/final" style={linkStyle}>NIST IR 8547</a> is now a final transition report, published October 27, 2026.</li>
+              <li><a href="https://csrc.nist.gov/files/pubs/sp/800/232/final/docs/sp800-232-potential-updates.pdf" style={linkStyle}>Ascon potential errata</a> was updated December 7. The proposed editorial corrections leave the algorithm specifications unchanged.</li>
+              <li><a href="https://csrc.nist.gov/pubs/sp/800/185/r1/ipd" style={linkStyle}>SP 800-185 Rev. 1</a> is an October draft proposing streaming interfaces. The existing final KMAC standard remains distinct.</li>
+              <li><a href="https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization" style={linkStyle}>NIST&apos;s current status pages</a> still show HQC awaiting a final FIPS and FN-DSA / FIPS 206 in development.</li>
+              <li><a href="https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-announcements" style={linkStyle}>CMVP updates</a> add and clarify SP 800-90C implementation guidance for random-bit generators.</li>
+              <li>Release references now include <a href="https://cryptography.io/en/stable/changelog/" style={linkStyle}>cryptography 51.0.1</a>, <a href="https://go.dev/doc/devel/release?go=1.27" style={linkStyle}>Go 1.27.5</a>, and <a href="https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-87/" style={linkStyle}>Bouncy Castle 1.87</a>. The <a href="https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE" style={linkStyle}>libsodium 1.0.23 release</a> documents native ML-DSA-44 and SLH-DSA-SHA2-128s support; individual bindings need their own availability check.</li>
+            </ul>
+          </Section>
+
           <Section title="Update cadence &amp; freshness">
             <p>
               Each algorithm&apos;s <code>lastReviewed</code> date records its broader source verification.
-              The current source-review window is {formatReviewDate(snapshot.earliest)} to {formatReviewDate(snapshot.latest)}.
+              The broader record-review window is {formatReviewDate(snapshot.earliest)} to {formatReviewDate(snapshot.latest)}.
+              Selected standards and official implementation sources were checked on {snapshot.latestSourceReview} for {snapshot.sourceReviewCoverage} entries.
+              Each refreshed entry identifies its check scope and the exact sources checked. Original publication dates and broader record-review dates are retained.
               Dataset v{DATASET_VERSION} also includes a targeted advisory reviewed on {ADVISORY_REVIEWED_AT};
               that date does not represent a fresh audit of all {snapshot.coverage} entries. Advisory dates,
               scope, and primary sources travel separately with recommendations and exports.

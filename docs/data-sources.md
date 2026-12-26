@@ -2,6 +2,31 @@
 
 Where the algorithm data in crypto::compare comes from.
 
+## Source check — December 26, 2026
+
+This targeted refresh checked standards publication status and official implementation
+references for 15 algorithm records. Each affected provenance record has an optional
+`sourceReview` with the check date, its scope, and the exact checked URLs. The
+September 17 broader `lastReviewed` dates remain separate.
+
+| Reference | Verified publication or implementation update |
+|-----------|---------------------------------------------|
+| [NIST IR 8547](https://csrc.nist.gov/pubs/ir/8547/final) | Final transition report, October 27, 2026 |
+| [Ascon potential errata](https://csrc.nist.gov/files/pubs/sp/800/232/final/docs/sp800-232-potential-updates.pdf) | December 7, 2026 editorial proposals; algorithm specifications unchanged |
+| [SP 800-185 Rev. 1](https://csrc.nist.gov/pubs/sp/800/185/r1/ipd) | October 8, 2026 initial public draft; existing final KMAC publication retained |
+| [NIST PQC status](https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization) | HQC final FIPS forthcoming; FN-DSA / FIPS 206 in development |
+| [SP 800-224](https://csrc.nist.gov/pubs/sp/800/224/ipd) | HMAC replacement remains a draft; proposed FIPS 198-1 withdrawal is not a completed transition |
+| [SP 800-227](https://csrc.nist.gov/pubs/sp/800/227/final) | Final KEM implementation guidance remains September 2025 |
+| [SP 800-90C](https://csrc.nist.gov/pubs/sp/800/90/c/final) and [CMVP updates](https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-announcements) | Final RBG construction guidance with November–December 2026 implementation clarifications |
+| [libsodium 1.0.23](https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE) | Native ML-DSA-44 and SLH-DSA-SHA2-128s APIs; binding availability checked separately |
+
+The implementation map also refreshes release references for
+[PyCA cryptography 51.0.1](https://cryptography.io/en/stable/changelog/),
+[Go 1.27.5](https://go.dev/doc/devel/release?go=1.27), and
+[Bouncy Castle Java 1.87](https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-87/).
+Only those version contexts receive a December check date. Package release checks,
+API/catalog reviews, independent audits, and module validation are distinct evidence.
+
 ## Standards Bodies
 
 | Source | Algorithms Covered |

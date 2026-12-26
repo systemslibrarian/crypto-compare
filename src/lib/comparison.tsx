@@ -256,6 +256,13 @@ export function buildRows(category: AlgorithmCategory, _advanced?: boolean): Com
     render: (a) => <span style={{ color: "#93a4bb", fontSize: "13px" }}>{a.lastReviewed ?? "Not reviewed"}</span>,
     exportText: (a) => formatReviewDate(a.lastReviewed),
   });
+  rows.push({
+    label: "Selected sources checked",
+    render: (a) => a.sourceReview ? `${a.sourceReview.checkedAt} — ${a.sourceReview.scope}` : "Not separately checked",
+    exportText: (a) => a.sourceReview
+      ? `${a.sourceReview.checkedAt}; ${a.sourceReview.scope}; Sources: ${a.sourceReview.sourceUrls.join("; ")}`
+      : "Not separately checked",
+  });
   if (category === "kem" || category === "signature") {
     // Compare the design independently of the parameter set or recommendation.
     const structure = (a: Algorithm): string => {

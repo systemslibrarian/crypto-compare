@@ -27,8 +27,8 @@ Every file uses the same wrapper:
 ```jsonc
 {
   "$schema": "https://crypto-compare.systemslibrarian.dev/data/schema/<name>.json",
-  "version": "1.3.0",          // semver of the dataset (package.json version)
-  "generatedAt": "2026-12-12T18:00:00.000Z",
+  "version": "1.4.0",          // semver of the dataset (package.json version)
+  "generatedAt": "2026-12-26T18:00:00.000Z",
   "advisoryIndex": "security-advisories.json",
   "data": /* type-specific payload */
 }
@@ -109,3 +109,27 @@ advisory context when copying or generating recommendations. Do not infer that a
 hybrid is broken from a review association on one component: evaluate the named
 protocol, combiner, authentication, and downgrade policy. Absence of an association
 is not a blanket assurance of safety.
+
+## Scoped source checks (v1.4.0)
+
+Algorithm and provenance records may include:
+
+```json
+{
+  "sourceReview": {
+    "checkedAt": "2026-12-26",
+    "scope": "Standards publication status and official implementation documentation.",
+    "sourceUrls": ["https://csrc.nist.gov/pubs/fips/203/final"]
+  }
+}
+```
+
+The date applies only to the stated scope and listed sources. It does not replace
+`lastReviewed`, re-date the original publications, or imply a new review of every
+claim in the record. Each listed URL must also appear in that record's citations.
+An absent `sourceReview` means no separate scoped check is recorded. Comparison
+exports and copied recommendations retain both dates and the scoped source list.
+
+Implementation `versionContext.checked` is independently maintained: checking a
+new upstream release does not silently reset the API/catalog `lastChecked` date
+or assert that the release was independently audited.

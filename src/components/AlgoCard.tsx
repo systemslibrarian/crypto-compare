@@ -105,7 +105,13 @@ export default function AlgoCard({ algo, browsingCategory, selected, onToggle, f
           <span>{algo.sources.length} source{algo.sources.length !== 1 ? "s" : ""}</span>
         )}
         {implementationCount > 0 && <span>{implementationCount} implementation{implementationCount !== 1 ? "s" : ""}</span>}
-        <span>{formatReviewDate(algo.lastReviewed)}</span>
+        {algo.sourceReview ? (
+          <span title={`${algo.sourceReview.scope} Broader record review: ${algo.lastReviewed}.`}>
+            Sources checked {formatReviewDate(algo.sourceReview.checkedAt)}
+          </span>
+        ) : (
+          <span>{formatReviewDate(algo.lastReviewed)}</span>
+        )}
         <span style={{ flex: "1 1 auto" }} />
         <button
           type="button"

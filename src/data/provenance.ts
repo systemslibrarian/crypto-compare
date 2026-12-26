@@ -1,4 +1,4 @@
-import type { AlgorithmSource } from "@/types/crypto";
+import type { AlgorithmSource, SourceReview } from "@/types/crypto";
 
 // `lastReviewed` records the last date each algorithm's claims and citations
 // were re-verified against primary sources (standards bodies + peer-reviewed
@@ -6,7 +6,9 @@ import type { AlgorithmSource } from "@/types/crypto";
 // so they share that date — a genuine source-verification stamp, not an expert
 // cryptographic sign-off (see the /about page). The data-freshness workflow
 // flags the date once it is older than 120 days.
-export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; lastReviewed: string }> = {
+// A scoped `sourceReview` records only the named publication/status or
+// implementation sources checked. It does not reset the broader review above.
+export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; lastReviewed: string; sourceReview?: SourceReview }> = {
   // ─── Symmetric ───────────────────────────────────────────────────
   aes256gcm: {
     lastReviewed: "2026-09-17",
@@ -30,8 +32,10 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
   },
   ascon_aead128: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"Final publication status and December 2026 potential editorial errata.","sourceUrls":["https://csrc.nist.gov/pubs/sp/800/232/final","https://csrc.nist.gov/files/pubs/sp/800/232/final/docs/sp800-232-potential-updates.pdf"]},
     sources: [
       { label: "NIST SP 800-232", url: "https://csrc.nist.gov/pubs/sp/800/232/final", note: "Final August 2025 standard defining Ascon-AEAD128, its requirements, and its security properties for constrained devices.", kind: "standard", supports: ["specification", "standardization", "security", "implementation"], locator: "Sections 1 and 4; Appendix A" },
+      {"label":"NIST SP 800-232 potential errata (December 2026)","url":"https://csrc.nist.gov/files/pubs/sp/800/232/final/docs/sp800-232-potential-updates.pdf","note":"Updated December 7, 2026. Lists proposed editorial corrections to bit-order and padding descriptions; NIST states that the Ascon algorithm specifications are unchanged.","kind":"standard","supports":["specification","implementation"]},
     ],
   },
   camellia256: {
@@ -152,21 +156,30 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
   // ─── KEM ─────────────────────────────────────────────────────────
   mlkem512: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication/errata status, KEM implementation guidance, and final migration report.","sourceUrls":["https://csrc.nist.gov/pubs/fips/203/final","https://csrc.nist.gov/pubs/sp/800/227/final","https://csrc.nist.gov/pubs/ir/8547/final"]},
     sources: [
       { label: "NIST FIPS 203", url: "https://csrc.nist.gov/pubs/fips/203/final", note: "Defines ML-KEM-512 at NIST security category 1 with an 800-byte encapsulation key and 768-byte ciphertext.", kind: "standard", supports: ["specification", "standardization", "security"], locator: "Sections 7 and 8" },
+      {"label":"NIST SP 800-227","url":"https://csrc.nist.gov/pubs/sp/800/227/final","note":"Final September 2025 recommendations for implementing and using key-encapsulation mechanisms. Publication status checked December 26, 2026.","kind":"standard","supports":["standardization","implementation"]},
+      {"label":"NIST IR 8547 (final, October 2026)","url":"https://csrc.nist.gov/pubs/ir/8547/final","note":"Final October 27, 2026 guidance for post-quantum key-establishment and signature migration.","kind":"standard","supports":["standardization","deployment"]},
     ],
   },
   mlkem768: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication/errata status, KEM implementation guidance, and final migration report.","sourceUrls":["https://csrc.nist.gov/pubs/fips/203/final","https://csrc.nist.gov/pubs/sp/800/227/final","https://csrc.nist.gov/pubs/ir/8547/final"]},
     sources: [
       { label: "NIST FIPS 203", url: "https://csrc.nist.gov/pubs/fips/203/final", note: "Defines ML-KEM parameter sets, including ML-KEM-768 at NIST security category 3.", kind: "standard", supports: ["specification", "standardization", "security"], locator: "Sections 7 and 8" },
       { label: "NIST PQC Project", url: "https://csrc.nist.gov/projects/post-quantum-cryptography", note: "Selection and deployment context for PQ KEM transition.", kind: "analysis", supports: ["security"] },
+      {"label":"NIST SP 800-227","url":"https://csrc.nist.gov/pubs/sp/800/227/final","note":"Final September 2025 recommendations for implementing and using key-encapsulation mechanisms. Publication status checked December 26, 2026.","kind":"standard","supports":["standardization","implementation"]},
+      {"label":"NIST IR 8547 (final, October 2026)","url":"https://csrc.nist.gov/pubs/ir/8547/final","note":"Final October 27, 2026 guidance for post-quantum key-establishment and signature migration.","kind":"standard","supports":["standardization","deployment"]},
     ],
   },
   mlkem1024: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication/errata status, KEM implementation guidance, and final migration report.","sourceUrls":["https://csrc.nist.gov/pubs/fips/203/final","https://csrc.nist.gov/pubs/sp/800/227/final","https://csrc.nist.gov/pubs/ir/8547/final"]},
     sources: [
       { label: "NIST FIPS 203", url: "https://csrc.nist.gov/pubs/fips/203/final", note: "Defines ML-KEM-1024 at NIST security category 5; the category is not an exact PQ bit-strength claim.", kind: "standard", supports: ["specification", "standardization", "security"], locator: "Sections 7 and 8" },
+      {"label":"NIST SP 800-227","url":"https://csrc.nist.gov/pubs/sp/800/227/final","note":"Final September 2025 recommendations for implementing and using key-encapsulation mechanisms. Publication status checked December 26, 2026.","kind":"standard","supports":["standardization","implementation"]},
+      {"label":"NIST IR 8547 (final, October 2026)","url":"https://csrc.nist.gov/pubs/ir/8547/final","note":"Final October 27, 2026 guidance for post-quantum key-establishment and signature migration.","kind":"standard","supports":["standardization","deployment"]},
     ],
   },
   smaug_t: {
@@ -177,9 +190,12 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
   },
   hqc: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"NIST selection and publication status; final FIPS availability.","sourceUrls":["https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization/selected-algorithms","https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization"]},
     sources: [
-      { label: "NIST IR 8545 (HQC selection)", url: "https://csrc.nist.gov/pubs/ir/8545/final", note: "NIST selected HQC (March 2025) as its code-based KEM; draft FIPS expected 2026, final ~2027 (no FIPS number assigned yet).", kind: "standard", supports: ["specification", "standardization"] },
+      { label: "NIST IR 8545 (HQC selection)", url: "https://csrc.nist.gov/pubs/ir/8545/final", note: "NIST selected HQC in March 2025. The current publication status is tracked separately in NIST's selected-algorithms list; projected publication dates are not final standards.", kind: "standard", supports: ["specification", "standardization"] },
       { label: "HQC Specification", url: "https://pqc-hqc.org/", note: "Official HQC submission documentation.", kind: "analysis", supports: ["security"] },
+      {"label":"NIST selected algorithms (status checked December 2026)","url":"https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization/selected-algorithms","note":"NIST's current selected-algorithms list still marks HQC's FIPS as forthcoming. Selection is not publication of a final FIPS.","kind":"standard","supports":["standardization"]},
+      {"label":"NIST PQC standardization status","url":"https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization","note":"Confirms the March 11, 2025 HQC selection and distinguishes it from published FIPS standards.","kind":"standard","supports":["standardization"]},
     ],
   },
   classic_mceliece: {
@@ -205,20 +221,27 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
   // ─── Signature ───────────────────────────────────────────────────
   mldsa44: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication/errata status, migration guidance, and native libsodium ML-DSA-44 availability.","sourceUrls":["https://csrc.nist.gov/pubs/fips/204/final","https://csrc.nist.gov/pubs/ir/8547/final","https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE"]},
     sources: [
       { label: "NIST FIPS 204", url: "https://csrc.nist.gov/pubs/fips/204/final", note: "Defines ML-DSA-44 at NIST security category 2; the category is not an exact PQ bit-strength claim.", kind: "standard", supports: ["specification", "standardization", "security"], locator: "Sections 5–7" },
+      {"label":"NIST IR 8547 (final, October 2026)","url":"https://csrc.nist.gov/pubs/ir/8547/final","note":"Final October 27, 2026 guidance for post-quantum key-establishment and signature migration.","kind":"standard","supports":["standardization","deployment"]},
+      {"label":"libsodium 1.0.23 release","url":"https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE","note":"Released December 21, 2026. Adds the native ML-DSA-44 signing API. This does not establish ML-DSA-65 support or availability in every language binding.","kind":"deployment","supports":["implementation"]},
     ],
   },
   mldsa65: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication/errata status and final migration guidance.","sourceUrls":["https://csrc.nist.gov/pubs/fips/204/final","https://csrc.nist.gov/pubs/ir/8547/final"]},
     sources: [
       { label: "NIST FIPS 204", url: "https://csrc.nist.gov/pubs/fips/204/final", note: "Defines ML-DSA parameter sets, security categories, and signature sizes.", kind: "standard", supports: ["specification", "standardization", "security"], locator: "Sections 5–7" },
+      {"label":"NIST IR 8547 (final, October 2026)","url":"https://csrc.nist.gov/pubs/ir/8547/final","note":"Final October 27, 2026 guidance for post-quantum key-establishment and signature migration.","kind":"standard","supports":["standardization","deployment"]},
     ],
   },
   mldsa87: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication/errata status and final migration guidance.","sourceUrls":["https://csrc.nist.gov/pubs/fips/204/final","https://csrc.nist.gov/pubs/ir/8547/final"]},
     sources: [
       { label: "NIST FIPS 204", url: "https://csrc.nist.gov/pubs/fips/204/final", note: "Defines ML-DSA-87 at NIST security category 5 with a 2,592-byte public key and 4,627-byte signature.", kind: "standard", supports: ["specification", "standardization", "security"], locator: "Sections 5–7" },
+      {"label":"NIST IR 8547 (final, October 2026)","url":"https://csrc.nist.gov/pubs/ir/8547/final","note":"Final October 27, 2026 guidance for post-quantum key-establishment and signature migration.","kind":"standard","supports":["standardization","deployment"]},
     ],
   },
   haetae: {
@@ -229,15 +252,19 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
   },
   falcon512: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"NIST selection and FIPS 206 publication status.","sourceUrls":["https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization"]},
     sources: [
-      { label: "NIST FIPS 206 (draft)", url: "https://csrc.nist.gov/projects/post-quantum-cryptography", note: "FALCON selected for NIST standardization (compact signatures).", kind: "standard", supports: ["specification", "standardization"] },
+      { label: "NIST FN-DSA / FIPS 206 (in development)", url: "https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization", note: "FALCON was selected by NIST. As checked December 26, 2026, NIST describes FIPS 206 as in development; this reference is a status page, not a published draft or final FIPS.", kind: "standard", supports: ["specification", "standardization"] },
       { label: "FALCON specification", url: "https://falcon-sign.info/", note: "Official specification and analysis.", kind: "analysis", supports: ["security"] },
     ],
   },
   slh_dsa: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"FIPS publication status, migration guidance, and the exact native libsodium signature parameter set.","sourceUrls":["https://csrc.nist.gov/pubs/fips/205/final","https://csrc.nist.gov/pubs/ir/8547/final","https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE"]},
     sources: [
       { label: "NIST FIPS 205", url: "https://csrc.nist.gov/pubs/fips/205/final", note: "Stateless hash-based signature standard (SPHINCS+ based).", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"NIST IR 8547 (final, October 2026)","url":"https://csrc.nist.gov/pubs/ir/8547/final","note":"Final October 27, 2026 guidance for post-quantum key-establishment and signature migration.","kind":"standard","supports":["standardization","deployment"]},
+      {"label":"libsodium 1.0.23 release","url":"https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE","note":"Released December 21, 2026. Adds SLH-DSA-SHA2-128s in the native library. Other SLH-DSA parameter sets and language bindings require separate support checks.","kind":"deployment","supports":["implementation"]},
     ],
   },
   xmss: {
@@ -342,9 +369,11 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
   // ─── MAC ─────────────────────────────────────────────────────────
   hmac_sha256: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"NIST publication status and proposed FIPS-to-SP transition.","sourceUrls":["https://csrc.nist.gov/pubs/fips/198-1/final","https://csrc.nist.gov/pubs/sp/800/224/ipd"]},
     sources: [
       { label: "RFC 2104", url: "https://www.rfc-editor.org/rfc/rfc2104", note: "HMAC: Keyed-Hashing for Message Authentication.", kind: "standard", supports: ["specification", "standardization"] },
       { label: "NIST FIPS 198-1", url: "https://csrc.nist.gov/pubs/fips/198-1/final", note: "The Keyed-Hash Message Authentication Code.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"NIST SP 800-224 (initial public draft)","url":"https://csrc.nist.gov/pubs/sp/800/224/ipd","note":"Still an initial public draft as checked December 26, 2026. NIST plans to publish its final version together with withdrawal of FIPS 198-1; the proposal is not a completed replacement.","kind":"standard","supports":["standardization"]},
     ],
   },
   cmac_aes: {
@@ -355,8 +384,10 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
   },
   kmac256: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"Current final publication and October 2026 revision-draft status.","sourceUrls":["https://csrc.nist.gov/pubs/sp/800/185/final","https://csrc.nist.gov/pubs/sp/800/185/r1/ipd"]},
     sources: [
       { label: "NIST SP 800-185", url: "https://csrc.nist.gov/pubs/sp/800/185/final", note: "SHA-3 derived functions: cSHAKE, KMAC, TupleHash, ParallelHash.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"NIST SP 800-185 Rev. 1 (initial public draft)","url":"https://csrc.nist.gov/pubs/sp/800/185/r1/ipd","note":"Published October 8, 2026; comment period closed December 7. Proposes streaming XOF interfaces while retaining equivalent single-call functions. The December 2016 publication remains the final standard.","kind":"standard","supports":["standardization","implementation"]},
     ],
   },
   poly1305: {
@@ -646,20 +677,29 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
   // ─── CSPRNG ──────────────────────────────────────────────────────
   hmac_drbg: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"DRBG/RBG publication status and November–December 2026 CMVP implementation guidance.","sourceUrls":["https://csrc.nist.gov/pubs/sp/800/90/a/r1/final","https://csrc.nist.gov/pubs/sp/800/90/c/final","https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-announcements"]},
     sources: [
       { label: "NIST SP 800-90A Rev 1", url: "https://csrc.nist.gov/pubs/sp/800/90/a/r1/final", note: "Recommendation for Random Number Generation Using Deterministic Random Bit Generators. HMAC_DRBG construction.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"NIST SP 800-90C (final)","url":"https://csrc.nist.gov/pubs/sp/800/90/c/final","note":"Final September 25, 2025. Specifies RBG constructions that combine SP 800-90A DRBG mechanisms with SP 800-90B entropy sources; it complements the DRBG mechanism specification.","kind":"standard","supports":["standardization","implementation"]},
+      {"label":"CMVP implementation-guidance updates","url":"https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-announcements","note":"The November 20 and December 3, 2026 updates add and clarify SP 800-90C RBG implementation guidance (D.T and D.U). Consult the applicable module-validation requirements; publication of an algorithm does not itself validate a module.","kind":"standard","supports":["implementation"]},
     ],
   },
   ctr_drbg: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"DRBG/RBG publication status and November–December 2026 CMVP implementation guidance.","sourceUrls":["https://csrc.nist.gov/pubs/sp/800/90/a/r1/final","https://csrc.nist.gov/pubs/sp/800/90/c/final","https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-announcements"]},
     sources: [
       { label: "NIST SP 800-90A Rev 1", url: "https://csrc.nist.gov/pubs/sp/800/90/a/r1/final", note: "CTR_DRBG using AES-256. Performance-optimized NIST-approved DRBG construction.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"NIST SP 800-90C (final)","url":"https://csrc.nist.gov/pubs/sp/800/90/c/final","note":"Final September 25, 2025. Specifies RBG constructions that combine SP 800-90A DRBG mechanisms with SP 800-90B entropy sources; it complements the DRBG mechanism specification.","kind":"standard","supports":["standardization","implementation"]},
+      {"label":"CMVP implementation-guidance updates","url":"https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-announcements","note":"The November 20 and December 3, 2026 updates add and clarify SP 800-90C RBG implementation guidance (D.T and D.U). Consult the applicable module-validation requirements; publication of an algorithm does not itself validate a module.","kind":"standard","supports":["implementation"]},
     ],
   },
   hash_drbg: {
     lastReviewed: "2026-09-17",
+    sourceReview: {"checkedAt":"2026-12-26","scope":"DRBG/RBG publication status and November–December 2026 CMVP implementation guidance.","sourceUrls":["https://csrc.nist.gov/pubs/sp/800/90/a/r1/final","https://csrc.nist.gov/pubs/sp/800/90/c/final","https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-announcements"]},
     sources: [
       { label: "NIST SP 800-90A Rev 1", url: "https://csrc.nist.gov/pubs/sp/800/90/a/r1/final", note: "Hash_DRBG construction using SHA-256 or SHA-512 as the underlying hash.", kind: "standard", supports: ["specification", "standardization"] },
+      {"label":"NIST SP 800-90C (final)","url":"https://csrc.nist.gov/pubs/sp/800/90/c/final","note":"Final September 25, 2025. Specifies RBG constructions that combine SP 800-90A DRBG mechanisms with SP 800-90B entropy sources; it complements the DRBG mechanism specification.","kind":"standard","supports":["standardization","implementation"]},
+      {"label":"CMVP implementation-guidance updates","url":"https://csrc.nist.gov/Projects/cryptographic-module-validation-program/fips-140-3-ig-announcements","note":"The November 20 and December 3, 2026 updates add and clarify SP 800-90C RBG implementation guidance (D.T and D.U). Consult the applicable module-validation requirements; publication of an algorithm does not itself validate a module.","kind":"standard","supports":["implementation"]},
     ],
   },
   chacha20_drbg: {

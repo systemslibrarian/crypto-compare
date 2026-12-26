@@ -73,7 +73,7 @@ export const ALGORITHMS: Algorithm[] = [
     bestAttack:"No practical attack on the final SP 800-232 construction is known; generic key search and the standard's data-, key-, tag-, and nonce-dependent bounds govern the profile.",
     reductionQuality:"Permutation-based duplex construction with explicit single-key, multi-key, and nonce-misuse bounds in SP 800-232",
     performance:"Designed for compact hardware and efficient software on constrained devices; benchmark the exact protected implementation on the target platform.",
-    notes:"Use the final SP 800-232 variant, not an older Ascon v1.2 implementation. The final standard uses updated initial values and little-endian encoding.",
+    notes:"Use the final SP 800-232 variant, not an older Ascon v1.2 implementation. The final standard uses updated initial values and little-endian encoding. NIST's December 7, 2026 potential errata lists editorial corrections without changing the Ascon specifications.",
     maturity:"emerging", standardization:"nist", pqRelevance:"pq-vulnerable"
   },
   { id:"camellia256", name:"Camellia-256", category:"symmetric", family:"Camellia", origin:"🇯🇵 Japan",
@@ -456,7 +456,7 @@ export const ALGORITHMS: Algorithm[] = [
     bestAttack:"Information set decoding on quasi-cyclic codes (est. 2^128+)",
     reductionQuality:"Decisional quasi-cyclic syndrome decoding",
     performance:"~1-3ms operations",
-    notes:"Code-based alternative to lattice. If lattice problems break, HQC is unaffected.",
+    notes:"Code-based alternative to lattice. If lattice problems break, HQC is unaffected. NIST still lists the final HQC FIPS as forthcoming as of December 26, 2026.",
     maturity:"emerging", standardization:"nist", pqRelevance:"pq-safe"
   },
   { id:"classic_mceliece", name:"Classic McEliece", category:"kem", family:"Code-based", origin:"🇺🇸/🇪🇺 International",
@@ -600,7 +600,7 @@ export const ALGORITHMS: Algorithm[] = [
     bestAttack:"NTRU lattice attacks (est. 2^108+)",
     reductionQuality:"Short vector problem in NTRU lattices",
     performance:"~5ms sign (discrete Gaussian), ~0.1ms verify",
-    notes:"Smallest PQ signatures. Constant-time floating point signing is very hard to implement safely."
+    notes:"Smallest PQ signatures. Constant-time floating point signing is very hard to implement safely. FN-DSA / FIPS 206 remains in development as of December 26, 2026; the selection is not a published final standard."
   },
   { id:"slh_dsa", name:"SLH-DSA (SPHINCS+)", category:"signature", family:"Hash-based", origin:"🇪🇺 Europe",
     originDetail:"Bernstein, Hülsing (NL), Kölbl (DK), et al.",
@@ -944,7 +944,7 @@ export const ALGORITHMS: Algorithm[] = [
     bestAttack:"No known attacks beyond generic.",
     reductionQuality:"Direct Keccak sponge construction — no need for HMAC wrapper",
     performance:"Same as SHA-3",
-    notes:"Native MAC from Keccak — no HMAC-style double-hash needed. Built-in domain separation and customization string.",
+    notes:"Native MAC from Keccak — no HMAC-style double-hash needed. Built-in domain separation and customization string. The October 2026 SP 800-185 Rev. 1 draft proposes streaming interfaces; the December 2016 publication remains the final standard.",
     maturity:"mature", standardization:"nist", pqRelevance:"pq-ready"
   },
   { id:"poly1305", name:"Poly1305", category:"mac", family:"Polynomial MAC", origin:"🇺🇸 United States",

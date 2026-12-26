@@ -70,6 +70,7 @@ export const ECOSYSTEM_LABELS: Record<Ecosystem, { label: string; icon: string }
 };
 
 const VERSION_CHECKED = "2026-09-18";
+const DECEMBER_VERSION_CHECKED = "2026-12-26";
 
 const VERSION_CONTEXTS = {
   "rust:ring": { kind: "package-release", label: "crate 0.17.14", url: "https://docs.rs/crate/ring/0.17.14", checked: VERSION_CHECKED },
@@ -81,7 +82,7 @@ const VERSION_CONTEXTS = {
   "rust:hkdf": { kind: "package-release", label: "crate 0.13.0", url: "https://docs.rs/crate/hkdf/0.13.0", checked: VERSION_CHECKED },
   "rust:ml-kem": { kind: "package-release", label: "crate 0.3.2", url: "https://docs.rs/crate/ml-kem/0.3.2", checked: VERSION_CHECKED },
   "rust:ml-dsa": { kind: "package-release", label: "crate 0.1.1", url: "https://docs.rs/crate/ml-dsa/0.1.1", checked: VERSION_CHECKED },
-  "python:cryptography": { kind: "package-release", label: "PyPI 50.0.1", url: "https://pypi.org/project/cryptography/50.0.1/", checked: VERSION_CHECKED },
+  "python:cryptography": { kind: "package-release", label: "cryptography 51.0.1", url: "https://cryptography.io/en/stable/changelog/", checked: DECEMBER_VERSION_CHECKED },
   "python:PyNaCl": { kind: "package-release", label: "PyPI 1.6.2", url: "https://pypi.org/project/PyNaCl/1.6.2/", checked: VERSION_CHECKED },
   "python:argon2-cffi": { kind: "package-release", label: "PyPI 25.1.0", url: "https://pypi.org/project/argon2-cffi/25.1.0/", checked: VERSION_CHECKED },
   "python:kyber-py": { kind: "package-release", label: "PyPI 1.2.0", url: "https://pypi.org/project/kyber-py/1.2.0/", checked: VERSION_CHECKED },
@@ -94,7 +95,7 @@ const VERSION_CONTEXTS = {
   "typescript:@noble/hashes": { kind: "package-release", label: "npm 2.4.0", url: "https://www.npmjs.com/package/%40noble%2Fhashes/v/2.4.0", checked: VERSION_CHECKED },
   "typescript:@noble/post-quantum": { kind: "package-release", label: "npm 0.7.1", url: "https://www.npmjs.com/package/%40noble%2Fpost-quantum/v/0.7.1", checked: VERSION_CHECKED },
   "typescript:built-in": { kind: "living-platform", label: "Web Crypto API", url: "https://www.w3.org/TR/WebCryptoAPI/", checked: VERSION_CHECKED },
-  "go:stdlib": { kind: "platform-baseline", label: "Go 1.27.1 stdlib", url: "https://go.dev/doc/devel/release#go1.27.1", checked: VERSION_CHECKED },
+  "go:stdlib": { kind: "platform-baseline", label: "Go 1.27.5 stdlib", url: "https://go.dev/doc/devel/release?go=1.27", checked: DECEMBER_VERSION_CHECKED },
   "go:golang.org/x/crypto": { kind: "package-release", label: "module v0.57.0", url: "https://pkg.go.dev/golang.org/x/crypto@v0.57.0", checked: VERSION_CHECKED },
   "go:github.com/cloudflare/circl/sign/mldsa": { kind: "package-release", label: "CIRCL v1.6.5", url: "https://pkg.go.dev/github.com/cloudflare/circl@v1.6.5/sign/mldsa", checked: VERSION_CHECKED },
   "dotnet:Sodium.Core": { kind: "package-release", label: "NuGet 1.4.1", url: "https://www.nuget.org/packages/Sodium.Core/1.4.1", checked: VERSION_CHECKED },
@@ -102,7 +103,7 @@ const VERSION_CONTEXTS = {
   "dotnet:NSec.Cryptography": { kind: "package-release", label: "NuGet 26.4.0", url: "https://www.nuget.org/packages/NSec.Cryptography/26.4.0", checked: VERSION_CHECKED },
   "dotnet:built-in": { kind: "platform-baseline", label: ".NET 10", url: "https://learn.microsoft.com/en-us/dotnet/core/whats-new/dotnet-10/overview", checked: VERSION_CHECKED },
   "java:built-in": { kind: "platform-baseline", label: "JDK 25", url: "https://docs.oracle.com/en/java/javase/25/security/java-cryptography-architecture-jca-reference-guide.html", checked: VERSION_CHECKED },
-  "java:org.bouncycastle:bcprov-jdk18on": { kind: "package-release", label: "Bouncy Castle 1.86", url: "https://central.sonatype.com/artifact/org.bouncycastle/bcprov-jdk18on/1.86", checked: VERSION_CHECKED },
+  "java:org.bouncycastle:bcprov-jdk18on": { kind: "package-release", label: "Bouncy Castle 1.87", url: "https://www.bouncycastle.org/resources/new-release-bouncy-castle-java-1-87/", checked: DECEMBER_VERSION_CHECKED },
 } as const satisfies Record<string, VersionContext>;
 
 type ImplementationDraft = Omit<ImplementationEntry, "versionContext">;
@@ -137,7 +138,7 @@ const IMPLEMENTATION_CATALOG: ImplementationDraft[] = [
   // ─── Ed25519 ─────────────────────────────────────────────────────
   { algorithmId: "ed25519", ecosystem: "rust", library: "ed25519-dalek", packageName: "ed25519-dalek", url: "https://github.com/dalek-cryptography/curve25519-dalek", notes: "Part of the dalek ecosystem. Widely used in Rust crypto.", auditStatus: "not-evidenced", lastChecked: "2026-09-17" },
   { algorithmId: "ed25519", ecosystem: "python", library: "PyNaCl", packageName: "PyNaCl", url: "https://pynacl.readthedocs.io/", notes: "nacl.signing.SigningKey. Wraps libsodium Ed25519.", auditStatus: "not-evidenced", lastChecked: "2026-09-17" },
-  { algorithmId: "ed25519", ecosystem: "python", library: "cryptography (PyCA)", packageName: "cryptography", url: "https://cryptography.io/", notes: "Ed25519PrivateKey.generate(). Built on OpenSSL 3.x.", auditStatus: "not-evidenced", lastChecked: "2026-09-17" },
+  { algorithmId: "ed25519", ecosystem: "python", library: "cryptography (PyCA)", packageName: "cryptography", url: "https://cryptography.io/", notes: "Ed25519PrivateKey.generate(). Uses the backend supplied by the installed cryptography build.", auditStatus: "not-evidenced", lastChecked: "2026-09-17" },
   { algorithmId: "ed25519", ecosystem: "typescript", library: "@noble/curves", packageName: "@noble/curves", url: "https://github.com/paulmillr/noble-curves", notes: "ed25519.sign/verify. Pure JS with zero dependencies.", auditStatus: "not-evidenced", lastChecked: "2026-09-17" },
   { algorithmId: "ed25519", ecosystem: "go", library: "crypto/ed25519", packageName: "stdlib", url: "https://pkg.go.dev/crypto/ed25519", notes: "Standard library Ed25519. Used throughout Go ecosystem.", auditStatus: "not-evidenced", lastChecked: "2026-09-17" },
   { algorithmId: "ed25519", ecosystem: "dotnet", library: "NSec", packageName: "NSec.Cryptography", url: "https://nsec.rocks/", notes: "SignatureAlgorithm.Ed25519. Managed API backed by the platform-supported NSec native runtime.", auditStatus: "not-evidenced", lastChecked: "2026-09-17", warning: "This is a third-party package, not a System.Security.Cryptography primitive." },

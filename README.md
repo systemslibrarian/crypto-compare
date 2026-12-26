@@ -273,6 +273,11 @@ The project is grounded in:
 
 See [docs/data-sources.md](docs/data-sources.md) and [src/data/provenance.ts](src/data/provenance.ts) for the source backbone.
 
+The December 26, 2026 source refresh adds scoped publication-status and official
+implementation checks for 15 entries, plus current PyCA, Go, and Bouncy Castle
+release references. Source-check dates, broader record-review dates, and original
+publication dates remain separate. The About page summarizes the new references.
+
 ### Where Reasonable Experts May Disagree
 
 Some choices in cryptography are not pure right-or-wrong decisions. They are judgment calls under changing constraints.

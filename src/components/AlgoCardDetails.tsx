@@ -27,6 +27,8 @@ export default function AlgoCardDetails({ algo, assurance, implementationCount }
     const text = [
       `## ${algo.name}`,
       `Dataset: v${DATASET_VERSION}; source review: ${algo.lastReviewed ?? "Not recorded"}`,
+      algo.sourceReview ? `Selected sources checked: ${algo.sourceReview.checkedAt}; ${algo.sourceReview.scope}` : "",
+      ...(algo.sourceReview?.sourceUrls ?? []).map((url) => `Checked source: ${url}`),
       `Recommendation: ${recommendationText(algo.recommendation)}`,
       `Rationale: ${algo.recommendationRationale}`,
       `Assurance: ${formatAssuranceForExport(algo)}`,
@@ -46,6 +48,12 @@ export default function AlgoCardDetails({ algo, assurance, implementationCount }
   return (
     <div className="recordDetails">
       <SecurityAdvisoryNotice algorithmId={algo.id} />
+      {algo.sourceReview && (
+        <div style={{ marginBottom: "12px" }}>
+          <DetailField label={`Sources checked ${algo.sourceReview.checkedAt}`} value={algo.sourceReview.scope} />
+          <DetailField label="Broader record review" value={algo.lastReviewed ?? "Not recorded"} />
+        </div>
+      )}
       <div className="recordDetailGrid">
         <DetailField label="Best known attack" value={algo.bestAttack} />
         <DetailField label="Performance" value={algo.performance} />

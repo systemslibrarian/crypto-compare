@@ -6,6 +6,19 @@ This project follows [Keep a Changelog](https://keepachangelog.com/) conventions
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-26
+
+### Added
+- Scoped source-check metadata for 15 entries, including the exact checked URLs, separate from broader record reviews and source publication dates.
+- Current NIST transition, Ascon errata, KMAC revision-draft, KEM implementation, HMAC publication-status, and RBG implementation references.
+- Native libsodium 1.0.23 signature-support evidence with explicit parameter-set and binding scope.
+- Visible December source-check dates in catalog cards, source panels, the catalog status row, footer, copied recommendations, and comparison/static JSON exports.
+
+### Changed
+- Refreshed release references to PyCA cryptography 51.0.1, Go 1.27.5, and Bouncy Castle Java 1.87 without globally restamping other library or API review dates.
+- Replaced the misleading FIPS 206 draft citation with NIST's in-development status page and removed speculative HQC publication dates.
+- Added an About-page update summary and documented the optional sourceReview export contract. Broader September review dates and existing numerical baselines are retained.
+
 ## [1.3.0] - 2026-12-12
 
 ### Added

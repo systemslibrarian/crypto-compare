@@ -23,6 +23,7 @@ export function withProvenance(algorithms: Algorithm[]): Algorithm[] {
       ...algorithm,
       sources: traced?.sources,
       lastReviewed: traced?.lastReviewed,
+      sourceReview: traced?.sourceReview,
       advisoryContext,
       advisoryReviewedAt: advisoryContext ? ADVISORY_REVIEWED_AT : undefined,
       catalogEvidence: CATALOG_EVIDENCE[algorithm.id],
