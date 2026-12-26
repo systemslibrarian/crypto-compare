@@ -254,7 +254,7 @@ export const ALGORITHM_PROVENANCE: Record<string, { sources: AlgorithmSource[]; 
     lastReviewed: "2026-09-17",
     sourceReview: {"checkedAt":"2026-12-26","scope":"NIST selection and FIPS 206 publication status.","sourceUrls":["https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization"]},
     sources: [
-      { label: "NIST FN-DSA / FIPS 206 (in development)", url: "https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization", note: "FALCON was selected by NIST. As checked December 26, 2026, NIST describes FIPS 206 as in development; this reference is a status page, not a published draft or final FIPS.", kind: "standard", supports: ["specification", "standardization"] },
+      { label: "NIST FN-DSA / FIPS 206 (in development)", url: "https://csrc.nist.gov/Projects/post-quantum-cryptography/post-quantum-cryptography-standardization", note: "FALCON was selected by NIST. As checked December 26, 2026, NIST describes FIPS 206 as in development; this reference is a status page, not a published draft or final FIPS.", kind: "standard", supports: ["standardization"] },
       { label: "FALCON specification", url: "https://falcon-sign.info/", note: "Official specification and analysis.", kind: "analysis", supports: ["security"] },
     ],
   },
