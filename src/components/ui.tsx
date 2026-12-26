@@ -101,7 +101,7 @@ export function recommendationText(level: RecommendationLevel): string {
 }
 
 const SOURCE_KIND_CONFIG: Record<SourceKind, { label: string; tone: BadgeTone }> = {
-  standard: { label: "Standard", tone: "green" },
+  standard: { label: "Standards reference", tone: "green" },
   analysis: { label: "Analysis", tone: "neutral" },
   deployment: { label: "Deployment", tone: "purple" },
   benchmark: { label: "Benchmark", tone: "yellow" },

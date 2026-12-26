@@ -1,5 +1,5 @@
 import { RecommendationBadge, StandardizationBadge, formatBytes, recommendationText } from "@/components/ui";
-import { formatAssuranceForExport, getAssuranceProfile } from "@/lib/assurance";
+import { describeNonceRequirement, formatAssuranceForExport, getAssuranceProfile } from "@/lib/assurance";
 import SecurityAdvisoryNotice from "@/components/SecurityAdvisoryNotice";
 import { getAlgorithmAdvisories, getAlgorithmAdvisoryText } from "@/data/securityAdvisories";
 import type {
@@ -172,9 +172,9 @@ export function buildRows(category: AlgorithmCategory, _advanced?: boolean): Com
 
   if (category === "symmetric") {
     rows.push({ label: "Key", render: (a) => `${asSymmetric(a).keySize} bits`, exportText: (a) => `${asSymmetric(a).keySize} bits` });
-    rows.push({ label: "Nonce", render: (a) => `${asSymmetric(a).nonceSize} bits`, exportText: (a) => `${asSymmetric(a).nonceSize} bits` });
+    rows.push({ label: "Nonce", render: (a) => describeNonceRequirement(asSymmetric(a)), exportText: (a) => describeNonceRequirement(asSymmetric(a)) });
     rows.push({ label: "Tag", render: (a) => (asSymmetric(a).tagSize ? `${asSymmetric(a).tagSize} bits` : "-"), exportText: (a) => (asSymmetric(a).tagSize ? `${asSymmetric(a).tagSize} bits` : "-") });
-    rows.push({ label: "Block", render: (a) => (asSymmetric(a).blockSize ? `${asSymmetric(a).blockSize} bits` : "Stream"), exportText: (a) => (asSymmetric(a).blockSize ? `${asSymmetric(a).blockSize} bits` : "Stream") });
+    rows.push({ label: "Block", render: (a) => (asSymmetric(a).blockSize ? `${asSymmetric(a).blockSize} bits` : "Not a block cipher"), exportText: (a) => (asSymmetric(a).blockSize ? `${asSymmetric(a).blockSize} bits` : "Not a block cipher") });
   } else if (category === "curve") {
     rows.push({ label: "Form", render: (a) => asCurve(a).curveForm, exportText: (a) => asCurve(a).curveForm });
     rows.push({ label: "SafeCurves", render: (a) => asCurve(a).safeCurves, exportText: (a) => asCurve(a).safeCurves });
@@ -255,6 +255,13 @@ export function buildRows(category: AlgorithmCategory, _advanced?: boolean): Com
     label: "Last Reviewed",
     render: (a) => <span style={{ color: "#93a4bb", fontSize: "13px" }}>{a.lastReviewed ?? "Not reviewed"}</span>,
     exportText: (a) => formatReviewDate(a.lastReviewed),
+  });
+  rows.push({
+    label: "Selected sources checked",
+    render: (a) => a.sourceReview ? `${a.sourceReview.checkedAt} — ${a.sourceReview.scope}` : "Not separately checked",
+    exportText: (a) => a.sourceReview
+      ? `${a.sourceReview.checkedAt}; ${a.sourceReview.scope}; Sources: ${a.sourceReview.sourceUrls.join("; ")}`
+      : "Not separately checked",
   });
   if (category === "kem" || category === "signature") {
     // Compare the design independently of the parameter set or recommendation.

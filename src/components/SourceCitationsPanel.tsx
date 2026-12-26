@@ -24,6 +24,12 @@ export default function SourceCitationsPanel({ algorithms }: SourceCitationsPane
               <ReviewBadge iso={algo.lastReviewed} />
             </div>
           </div>
+          {algo.sourceReview && (
+            <p style={{ margin: "8px 0", color: "var(--color-text-secondary)", fontSize: "13px" }}>
+              <strong>Selected sources checked <time dateTime={algo.sourceReview.checkedAt}>{algo.sourceReview.checkedAt}</time>.</strong>{" "}
+              {algo.sourceReview.scope}
+            </p>
+          )}
           {algo.sources && algo.sources.length > 0 ? (
             <ul style={{ margin: "8px 0 0", paddingLeft: "18px", color: "var(--color-text-secondary)", listStyle: "none" }}>
               {algo.sources.map((source) => (
@@ -34,6 +40,11 @@ export default function SourceCitationsPanel({ algorithms }: SourceCitationsPane
                       {source.label}
                     </a>
                     {source.locator && <span style={{ color: "var(--color-text-secondary)", fontSize: "12px" }}>{source.locator}</span>}
+                    {algo.sourceReview?.sourceUrls.includes(source.url) && (
+                      <span style={{ color: "var(--color-text-secondary)", fontSize: "12px" }}>
+                        Checked {algo.sourceReview.checkedAt}
+                      </span>
+                    )}
                   </div>
                   <div style={{ color: "var(--color-text-muted)", marginTop: "3px" }}>{source.note}</div>
                   <div style={{ color: "var(--color-text-secondary)", fontSize: "12px", marginTop: "3px" }}>

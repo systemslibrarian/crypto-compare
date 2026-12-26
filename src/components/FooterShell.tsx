@@ -12,7 +12,13 @@ export default function FooterShell({ trustSnapshot }: FooterShellProps) {
     <>
       <footer className="site-footer">
         <div className="footerMeta">
-          <span>Reviewed <time dateTime={trustSnapshot.latest}>{formatReviewDate(trustSnapshot.latest)}</time></span>
+          {trustSnapshot.latestSourceReview && (
+            <>
+              <span>Selected sources checked <time dateTime={trustSnapshot.latestSourceReview}>{formatReviewDate(trustSnapshot.latestSourceReview)}</time></span>
+              <span aria-hidden="true">·</span>
+            </>
+          )}
+          <span>Records reviewed <time dateTime={trustSnapshot.latest}>{formatReviewDate(trustSnapshot.latest)}</time></span>
           <span aria-hidden="true">·</span>
           <a href={CHANGELOG_URL} target="_blank" rel="noopener noreferrer">dataset v{DATASET_VERSION}</a>
         </div>

@@ -92,6 +92,11 @@ const AlgorithmBaseSchema = z.object({
   catalogEvidence: CatalogEvidenceSchema.optional(),
   countryTag: z.string().optional(),
   sources: z.array(AlgorithmSourceSchema).optional(),
+  sourceReview: z.object({
+    checkedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD format"),
+    scope: z.string().min(1),
+    sourceUrls: z.array(z.string().url().startsWith("https://")).min(1),
+  }).optional(),
   lastReviewed: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Must be YYYY-MM-DD format").optional(),
   advisoryContext: z.object({
     advisoryIds: z.array(z.string().min(1)).min(1),

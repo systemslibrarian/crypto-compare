@@ -33,7 +33,7 @@ const SAFE_DEFAULTS: SafeDefault[] = [
     algorithmId: "argon2id",
     secondaryAlgorithmId: "scrypt_pw",
     why: "Memory-hard password hashing raises attacker cost materially after database compromise. Argon2id balances resistance to GPU cracking and side-channel leakage; the actual cost advantage depends on the parameters and attacker hardware.",
-    whenNotAppropriate: "When the target platform cannot allocate the required memory (e.g., extremely constrained embedded devices). When FIPS 140-2/3 compliance is mandatory and Argon2 is not yet in the approved list — bcrypt or PBKDF2 may be the only compliant options.",
+    whenNotAppropriate: "When the target platform cannot allocate the required memory (e.g., extremely constrained embedded devices). When the applicable FIPS policy requires a validated password-based derivation implementation, use the required PBKDF2 profile through an applicable validated module and configuration; bcrypt is not a FIPS-approved substitute.",
     commonMistakes: [
       "Setting memory cost too low — defeats the purpose of memory hardness. OWASP recommends at least 19 MiB for Argon2id.",
       "Using Argon2d instead of Argon2id — Argon2d is vulnerable to side-channel attacks in multi-tenant environments.",

@@ -47,6 +47,12 @@ export type AlgorithmSource = {
   locator?: string;
 };
 
+export type SourceReview = {
+  checkedAt: string;
+  scope: string;
+  sourceUrls: string[];
+};
+
 export type EstimationBasis = "exact" | "conservative" | "estimated" | "speculative";
 
 export type SecurityEstimation = {
@@ -139,6 +145,7 @@ export type AlgorithmBase = {
   countryTag?: string;
   sources?: AlgorithmSource[];
   lastReviewed?: string;
+  sourceReview?: SourceReview;
   advisoryContext?: AlgorithmAdvisoryContext;
   advisoryReviewedAt?: string;
   wrongChoiceConsequence?: {
@@ -147,6 +154,7 @@ export type AlgorithmBase = {
     severity: 'critical' | 'high' | 'medium' | 'low';
   }[];
   maturity?: 'mature' | 'established' | 'emerging' | 'experimental';
+  /** Legacy shorthand; use catalogEvidence.standardization for the issuing body and publication stage. */
   standardization?: 'nist' | 'ietf' | 'iso' | 'candidate' | 'none';
   pqRelevance?: 'pq-safe' | 'pq-ready' | 'pq-vulnerable' | 'pq-neutral';
 };
@@ -154,6 +162,7 @@ export type AlgorithmBase = {
 export type SymmetricAlgorithm = AlgorithmBase & {
   category: "symmetric";
   keySize: number;
+  /** Bits. Zero denotes no intrinsic nonce for a bare block cipher; its selected mode defines the IV/nonce. */
   nonceSize: number;
   tagSize: number | null;
   blockSize: number | null;

@@ -25,7 +25,10 @@ export default function TrustSnapshotPanel({
         <div className="trustCard">
           <div className="trustLabel">Review window</div>
           <div className="trustValue">{snapshot.earliest ? `${formatReviewDate(snapshot.earliest)} → ${formatReviewDate(snapshot.latest)}` : "Pending"}</div>
-          <div className="trustMeta">{snapshot.coverage}/{datasetSize} algorithms have review dates</div>
+          <div className="trustMeta">{snapshot.coverage}/{datasetSize} algorithms have broader review dates</div>
+          {snapshot.latestSourceReview && (
+            <div className="trustMeta">Selected sources checked {formatReviewDate(snapshot.latestSourceReview)} for {snapshot.sourceReviewCoverage} entries</div>
+          )}
         </div>
         <div className="trustCard">
           <div className="trustLabel">Source backbone</div>

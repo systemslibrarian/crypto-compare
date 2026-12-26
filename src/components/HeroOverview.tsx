@@ -32,7 +32,11 @@ export default function HeroOverview({
       <span className="statusItem"><strong>{filteredCount}</strong> shown / {datasetSize} total</span>
       <span className="statusItem"><strong>{recommendationCounts.recommended ?? 0}</strong> recommended</span>
       <span className="statusItem"><strong>{totalCitations}</strong> citations · <strong>{uniqueSources}</strong> unique sources</span>
-      {trustSnapshot.latest && (
+      {trustSnapshot.latestSourceReview ? (
+        <span className="statusItem" title={`Scoped source checks for ${trustSnapshot.sourceReviewCoverage} entries. Broader record review: ${formatReviewDate(trustSnapshot.latest)}.`}>
+          Selected sources checked {formatReviewDate(trustSnapshot.latestSourceReview)}
+        </span>
+      ) : trustSnapshot.latest && (
         <span className="statusItem">Reviewed {formatReviewDate(trustSnapshot.latest)}</span>
       )}
     </div>

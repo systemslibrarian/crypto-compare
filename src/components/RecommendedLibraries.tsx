@@ -5,6 +5,7 @@ import SecurityAdvisoryNotice from "@/components/SecurityAdvisoryNotice";
 interface LibEntry {
   name: string;
   note: string;
+  url?: string;
 }
 
 interface CategorySection {
@@ -21,17 +22,17 @@ const CATEGORIES: CategorySection[] = [
     title: "Symmetric Encryption",
     color: "var(--color-accent-blue-label)",
     libs: [
-      { name: "libsodium / NaCl", note: "XChaCha20-Poly1305 offers a large nonce space and high-level APIs. It still requires a unique nonce for each message under a key." },
-      { name: "BoringSSL", note: "Google's hardened OpenSSL fork. Powers Chrome, Android, Cloudflare, and AWS-LC. Includes AES-GCM with hardware acceleration." },
-      { name: "Go crypto/cipher", note: "Standard library AES-GCM and ChaCha20-Poly1305. Constant-time, well-reviewed, used by the entire Go ecosystem." },
+      { name: "libsodium", url: "https://doc.libsodium.org/secret-key_cryptography/aead/chacha20-poly1305/xchacha20-poly1305_construction", note: "XChaCha20-Poly1305 offers a large nonce space and high-level APIs. It still requires a unique nonce for each message under a key." },
+      { name: "BoringSSL", url: "https://github.com/google/boringssl/blob/main/README.md", note: "Used by Chrome and Android. Direct third-party integration requires tracking upstream changes; BoringSSL does not promise API/ABI stability." },
+      { name: "Go crypto/cipher and golang.org/x/crypto/chacha20poly1305", url: "https://pkg.go.dev/golang.org/x/crypto/chacha20poly1305", note: "crypto/cipher supplies AES-GCM; the separate x/crypto package supplies ChaCha20-Poly1305 and XChaCha20-Poly1305." },
       { name: "ring (Rust)", note: "Minimal, correctness-focused. Backs rustls (the Rust TLS library). AES-GCM and ChaCha20-Poly1305." },
       { name: "Web Crypto API", note: "Built into all modern browsers. Provides AES-GCM and AES-CBC. No external dependency needed for client-side web apps." },
-      { name: "OpenSSL 3.x", note: "Widely deployed and supports AES-GCM, AES-CCM, and ChaCha20-Poly1305. FIPS claims apply only when using an applicable validated module and configuration." },
+      { name: "OpenSSL (maintained release)", url: "https://docs.openssl.org/3.5/man7/fips_module/", note: "Widely deployed and supports AES-GCM, AES-CCM, and ChaCha20-Poly1305. FIPS claims apply only when using an applicable validated module and configuration." },
     ],
     notes: [
       "Prefer AEAD modes (AES-GCM, ChaCha20-Poly1305, XChaCha20-Poly1305). Never use unauthenticated modes (ECB, CBC alone, CTR alone) without a separate MAC.",
-      "ChaCha20-Poly1305 is the safer default when hardware AES-NI is not available (mobile, IoT, embedded).",
-      "For large files or streaming, prefer XChaCha20-Poly1305 (extended nonce) or use AES-GCM with a nonce-misuse-resistant construction (AES-GCM-SIV).",
+      "Choose a supported AEAD and inspect the library's target-platform requirements. AES acceleration includes ARM as well as x86; constant-time portable software implementations also exist.",
+      "For large files or streams, use a maintained authenticated format with explicit chunk ordering, completion and nonce rules. AES-GCM-SIV is a distinct AEAD construction, not a switch that modifies ordinary AES-GCM.",
     ],
   },
   {
@@ -56,7 +57,7 @@ const CATEGORIES: CategorySection[] = [
     title: "Digital Signatures",
     color: "var(--color-badge-green-text)",
     libs: [
-      { name: "libsodium", note: "Provides Ed25519 signatures. Its implementation maturity does not remove the scheme's classical assumptions; retained use needs a compatibility and migration review." },
+      { name: "libsodium", url: "https://github.com/jedisct1/libsodium/releases/tag/1.0.23-RELEASE", note: "Native 1.0.23 adds ML-DSA-44 and SLH-DSA-SHA2-128s alongside Ed25519. Check each language binding separately; native support does not establish wrapper support for every parameter set." },
       { name: "BoringSSL", note: "Ed25519, ECDSA (P-256, P-384), RSA. Battle-tested in Chrome and Android's code signing." },
       { name: "ring (Rust)", note: "Ed25519 and ECDSA. Minimal surface area, correctness-focused. Powers rustls." },
       { name: "Go crypto/ed25519", note: "Standard library Ed25519. Constant-time, well-reviewed." },
@@ -75,7 +76,7 @@ const CATEGORIES: CategorySection[] = [
     color: "var(--color-badge-yellow-text)",
     libs: [
       { name: "libsodium", note: "Its generic-hash API uses BLAKE2b. Performance and security strength depend on the platform and selected output length." },
-      { name: "OpenSSL / BoringSSL", note: "SHA-256, SHA-384, SHA-512, SHA-3. Hardware-accelerated on modern CPUs (SHA-NI extension)." },
+      { name: "OpenSSL / BoringSSL", note: "Available digest algorithms and hardware acceleration depend on the library version, selected digest and target architecture." },
       { name: "Go crypto/sha256, crypto/sha3", note: "Standard library SHA-2 and SHA-3 families. Constant-time, hardware-accelerated where available." },
       { name: "ring (Rust)", note: "SHA-256, SHA-384, SHA-512. Correctness-focused, suitable for TLS and certificate verification." },
       { name: "Web Crypto API", note: "SHA-256, SHA-384, SHA-512 in the browser. No external dependency required." },
@@ -94,7 +95,7 @@ const CATEGORIES: CategorySection[] = [
     libs: [
       { name: "libsodium (crypto_pwhash)", note: "Argon2id — the OWASP recommended default. Memory-hard, resistant to GPU and ASIC attacks. libsodium provides safe parameter presets." },
       { name: "argon2 (reference C impl)", note: "The official Argon2 reference implementation from the PHC winners. Bindings available for most languages." },
-      { name: "bcrypt (language-native)", note: "Available natively in Go (golang.org/x/crypto/bcrypt), Python (bcrypt), Ruby, PHP. Battle-tested for 25+ years. Good fallback when Argon2 is unavailable." },
+      { name: "bcrypt (language-native)", note: "Available through language libraries such as golang.org/x/crypto/bcrypt and Python bcrypt. Retain for legacy compatibility; prefer Argon2id or scrypt for new deployments where available." },
       { name: "Go golang.org/x/crypto/argon2", note: "Official Go extended library. Argon2id with configurable memory/time/threads parameters." },
       { name: "Bouncy Castle", note: "Argon2, bcrypt, and scrypt for Java and C# environments." },
     ],
@@ -112,7 +113,7 @@ const CATEGORIES: CategorySection[] = [
     libs: [
       { name: "libsodium (crypto_kdf)", note: "BLAKE2b-based KDF. Simple API for deriving subkeys from a master key. Ideal for key separation and domain separation." },
       { name: "OpenSSL / BoringSSL", note: "HKDF (RFC 5869) using HMAC-SHA-256 or HMAC-SHA-512. The standard KDF for protocol key derivation (TLS 1.3, Signal, Noise)." },
-      { name: "Go golang.org/x/crypto/hkdf", note: "Standard HKDF implementation. Used extensively in Go TLS and secure protocol implementations." },
+      { name: "Go crypto/hkdf", url: "https://pkg.go.dev/crypto/hkdf", note: "The standard-library package provides HKDF Key, Extract and Expand APIs. Follow the protocol\'s salt, context and key-separation rules." },
       { name: "ring (Rust)", note: "HKDF with HMAC-SHA-256/512. Used by rustls for TLS key derivation." },
       { name: "Web Crypto API", note: "HKDF and PBKDF2 available natively in browsers for deriving encryption keys from shared secrets." },
     ],
@@ -127,14 +128,14 @@ const CATEGORIES: CategorySection[] = [
     title: "MACs (Message Authentication Codes)",
     color: "var(--color-badge-purple-text)",
     libs: [
-      { name: "libsodium", note: "Poly1305 (with ChaCha20 as AEAD) and HMAC-SHA-512-256. Poly1305 is a one-time authenticator — always used within an AEAD construction." },
-      { name: "OpenSSL / BoringSSL", note: "HMAC-SHA-256, HMAC-SHA-384, HMAC-SHA-512, KMAC (SHA-3-based). HMAC is the workhorse MAC for most protocols." },
+      { name: "libsodium", url: "https://doc.libsodium.org/advanced/poly1305", note: "Provides AEAD and MAC APIs, including HMAC-SHA-512-256 and Poly1305. Prefer its AEAD APIs; standalone Poly1305 requires a fresh one-time key per message." },
+      { name: "OpenSSL / BoringSSL", url: "https://docs.openssl.org/3.5/man7/EVP_MAC-KMAC/", note: "Both provide HMAC-SHA-256/384/512. OpenSSL also provides KMAC through its EVP_MAC API." },
       { name: "Go crypto/hmac", note: "Standard library HMAC with any hash function. Includes constant-time comparison via crypto/subtle." },
       { name: "ring (Rust)", note: "HMAC-SHA-256/384/512. Used in rustls and other Rust crypto infrastructure." },
     ],
     notes: [
       "HMAC-SHA-256 is the safe default for message authentication, API signature verification, and integrity checking.",
-      "Poly1305 is designed for single-use with a unique key per message — never use it standalone. It is always paired with ChaCha20 or XSalsa20 in an AEAD.",
+      "Poly1305 requires a fresh one-time key for each message. Prefer the protocol's authenticated-encryption API so that its specified key derivation and nonce handling are enforced.",
       "Always use constant-time comparison when verifying MACs. Never compare MACs with == or memcmp.",
       "KMAC (Keccak-based MAC) is a SHA-3 MAC that does not need the HMAC construction. Use it when SHA-3 is already in your stack.",
     ],
@@ -147,14 +148,14 @@ const CATEGORIES: CategorySection[] = [
       { name: "OS-provided (recommended)", note: "/dev/urandom (Linux), getentropy() (modern Linux/BSD), BCryptGenRandom (Windows), SecRandomCopyBytes (macOS/iOS). These are the ultimate trust anchors — use them." },
       { name: "libsodium (randombytes_buf)", note: "Wraps the OS CSPRNG with a simple, portable API. Consistent behavior across all platforms." },
       { name: "Web Crypto API (crypto.getRandomValues)", note: "Browser-native CSPRNG. Uses the OS entropy source. Available in all modern browsers and Node.js." },
-      { name: "Go crypto/rand", note: "Standard library CSPRNG. Uses /dev/urandom on Unix, CryptGenRandom on Windows. The only correct source of randomness in Go." },
+      { name: "Go crypto/rand", url: "https://pkg.go.dev/crypto/rand", note: "Standard-library cryptographic random API using the operating system\'s cryptographic random source. Platform backends vary; use this API rather than assuming a particular OS syscall." },
       { name: "Python secrets module", note: "Wraps os.urandom(). The recommended module for generating tokens, passwords, and keys in Python. Never use random.random() for security." },
-      { name: "OpenSSL (RAND_bytes)", note: "NIST SP 800-90A compliant DRBG, seeded from the OS. FIPS-validated when running in FIPS mode." },
+      { name: "OpenSSL (RAND_bytes)", url: "https://docs.openssl.org/3.5/man7/fips_module/", note: "Uses OpenSSL\'s random-generation facilities. FIPS validation requires an applicable validated provider version and configuration; a mode label alone does not establish validation." },
     ],
     notes: [
       "Always seed from the OS entropy source. Never use Math.random(), random.random(), rand(), or any non-cryptographic PRNG for security-sensitive operations.",
       "For token generation, use the highest-level API available: Python's secrets.token_hex(), Go's crypto/rand.Read(), Node's crypto.randomBytes().",
-      "In virtualized or containerized environments, ensure the entropy pool is adequately seeded at boot. Consider virtio-rng or haveged for VMs.",
+      "In virtualized or containerized environments, follow the operating system and platform provider's documented random-source initialization and VM support requirements.",
     ],
   },
 ];
@@ -221,7 +222,9 @@ export default function RecommendedLibraries() {
             <ul style={{ margin: 0, paddingLeft: S.listPad, color: S.textColor, fontSize: S.text, lineHeight: S.lineHeight }}>
               {cat.libs.map((lib) => (
                 <li key={lib.name} style={{ marginBottom: "4px" }}>
-                  <strong style={{ color: "var(--color-text)" }}>{lib.name}</strong>
+                  <strong style={{ color: "var(--color-text)" }}>
+                    {lib.url ? <a href={lib.url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--color-text-accent-bright)" }}>{lib.name}</a> : lib.name}
+                  </strong>
                   {" — "}
                   {lib.note}
                 </li>
@@ -266,7 +269,7 @@ export default function RecommendedLibraries() {
         lineHeight: 1.6,
       }}>
         If your codebase contains a hand-written implementation of any cryptographic primitive — a custom AES, a homegrown ECDSA, a DIY key exchange — stop and replace it with a library call.
-        Custom crypto implementations are the single most common source of real-world cryptographic vulnerabilities.
+        Use maintained library APIs and review their documented configuration, supported platforms and update policy.
       </p>
     </div>
   );

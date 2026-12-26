@@ -27,8 +27,16 @@ describe("implementation evidence", () => {
   it("gives every entry sourced, dated version context without calling it an audit", () => {
     expect(IMPLEMENTATIONS).toHaveLength(58);
     expect(validateImplementationCatalog(IMPLEMENTATIONS)).toEqual([]);
-    expect(IMPLEMENTATIONS.every((entry) => entry.versionContext.checked === "2026-09-18")).toBe(true);
+    expect(IMPLEMENTATIONS.every((entry) => /^\d{4}-\d{2}-\d{2}$/.test(entry.versionContext.checked))).toBe(true);
     expect(IMPLEMENTATIONS.every((entry) => entry.versionContext.url.startsWith("https://"))).toBe(true);
+  });
+
+  it("records the complete API documentation review without claiming an implementation audit", () => {
+    expect(IMPLEMENTATIONS.every((entry) => entry.lastChecked === "2026-12-26")).toBe(true);
+    expect(IMPLEMENTATIONS.every((entry) => entry.versionContext.checked === "2026-12-26")).toBe(true);
+    expect(IMPLEMENTATIONS.every((entry) => entry.auditStatus === "not-evidenced")).toBe(true);
+    expect(IMPLEMENTATIONS.find((entry) => entry.packageName === "libsodium-wrappers")?.versionContext.label).toBe("npm 0.9.0");
+    expect(IMPLEMENTATIONS.find((entry) => entry.packageName === "ring")?.versionContext.label).toBe("crate 0.17.14");
   });
 
   it("keeps the lightweight card counts synchronized with the full catalog", () => {
