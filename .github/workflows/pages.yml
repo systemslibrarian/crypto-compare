@@ -44,15 +44,7 @@ jobs:
           GITHUB_ACTIONS: "true"
       - name: Record dataset build timestamp
         id: dataset_metadata
-        run: |
-          node --input-type=module <<'NODE'
-          import { readFileSync, appendFileSync } from "node:fs";
-          const manifest = JSON.parse(readFileSync("out/data/index.json", "utf8"));
-          if (typeof manifest.generatedAt !== "string" || !Number.isFinite(Date.parse(manifest.generatedAt))) {
-            throw new Error("Exported dataset timestamp is missing or invalid");
-          }
-          appendFileSync(process.env.GITHUB_OUTPUT, "generated_at=" + manifest.generatedAt + "\n");
-          NODE
+        run: npm run check:dataset-timestamp
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v5
         with:

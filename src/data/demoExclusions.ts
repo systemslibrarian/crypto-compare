@@ -25,6 +25,8 @@ export const DEMO_EXCLUSIONS: Record<string, string> = {
     "LPN with HB and HB+ tag authentication — no LPN algorithm entry in this dataset.",
   "crypto-lab-passport-key":
     "ICAO 9303 Basic Access Control over Triple-DES — no 3DES algorithm entry in this dataset.",
+  "crypto-lab-password-strength":
+    "Beginner lesson on counting the passwords a recipe allows, with PIN search and dice passphrases — no password-generation record in this dataset. It stores and hashes no password, so it demonstrates none of the password-hashing records.",
   "crypto-lab-pseudorandom-code":
     "LDPC pseudorandom codes — no coding-theory algorithm entry in this dataset.",
   "crypto-lab-puf-gate":

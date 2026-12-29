@@ -72,6 +72,8 @@ jobs:
         run: npm run lint
       - name: Build
         run: npm run build
+      - name: Check the exported dataset timestamp
+        run: npm run check:dataset-timestamp
 
   e2e:
     runs-on: ubuntu-latest

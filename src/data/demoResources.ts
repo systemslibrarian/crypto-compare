@@ -388,6 +388,11 @@ export const ALGORITHM_DEMOS: Record<string, DemoResource[]> = {
       url: "https://systemslibrarian.github.io/crypto-lab-twist-trap/",
       note: "Sends points that are not on the curve: five twist queries and CRT recover a scalar once X25519 twist validation is off, and an order-four point leaks a bit.",
     },
+    {
+      title: "Who Can Read This",
+      url: "https://systemslibrarian.github.io/crypto-lab-end-to-end-explained/",
+      note: "Beginner lab: one message locked with X25519, HKDF-SHA-256 and AES-256-GCM, first for the message company and then for the friend. The lock is the same; only the key holder changes. No signatures and no way to check whose key it is.",
+    },
   ],
   ed25519: [
     {
@@ -697,6 +702,21 @@ export const ALGORITHM_DEMOS: Record<string, DemoResource[]> = {
       url: "https://systemslibrarian.github.io/crypto-lab-ggh-trapdoor/",
       note: "A lattice trapdoor is a good basis, and Nguyen's mod-2 sigma reduction breaks GGH because every error entry shares one residue — the structure ML-KEM's centered-binomial errors do not have.",
     },
+    {
+      title: "Structure Lens",
+      url: "https://systemslibrarian.github.io/crypto-lab-structure-lens/",
+      note: "Builds LWE, Ring-LWE, Module-LWE and NTRU matrices from one seed and counts the independent entries, then runs a subfield attack on a toy overstretched NTRU key. Implements no ML-KEM and shows no attack on it.",
+    },
+    {
+      title: "Structured vs Unstructured Lattices",
+      url: "https://systemslibrarian.github.io/crypto-lab-structured-vs-unstructured-lattices/",
+      note: "Turns two 3D lattices by 120 degrees to show the extra symmetry behind structured lattices, then follows it into toy polynomial arithmetic. Compares published ML-KEM-768 and FrodoKEM-976 sizes; implements neither.",
+    },
+    {
+      title: "Quantum Link",
+      url: "https://systemslibrarian.github.io/crypto-lab-quantum-link/",
+      note: "Follows a simulated BB84 link through error correction and a finite-key length bound to a one-time-padded message, and compares an eavesdropper with ordinary noise. Quantum key distribution needs special hardware and an authenticated channel; it is not a software KEM.",
+    },
   ],
   mlkem1024: [
     {
@@ -791,6 +811,11 @@ export const ALGORITHM_DEMOS: Record<string, DemoResource[]> = {
       title: "Circuit Gate",
       url: "https://systemslibrarian.github.io/crypto-lab-circuit-gate/",
       note: "Compare two uses of LWE. A toy attribute-based encryption scheme evaluates a circuit policy while noise grows with depth. FrodoKEM uses plain LWE for key encapsulation.",
+    },
+    {
+      title: "Structured vs Unstructured Lattices",
+      url: "https://systemslibrarian.github.io/crypto-lab-structured-vs-unstructured-lattices/",
+      note: "Shows in 3D and in toy matrices what plain LWE leaves out: the repeating ring pattern that lets ML-KEM use smaller keys. Compares published FrodoKEM-976 and ML-KEM-768 sizes; implements neither.",
     },
   ],
   bike: [
@@ -1046,6 +1071,11 @@ export const ALGORITHM_DEMOS: Record<string, DemoResource[]> = {
       url: "https://systemslibrarian.github.io/crypto-lab-kmac-gate/",
       note: "SHA3-256, SHAKE, cSHAKE and KMAC driven by one hand-rolled Keccak-f[1600] permutation — step the sponge block by block, then tamper with a signed message and watch the real verifier reject it.",
     },
+    {
+      title: "Inside SHA-3",
+      url: "https://systemslibrarian.github.io/crypto-lab-inside-sha3/",
+      note: "Opens SHA3-256 as a 3D block of 1,600 bits: flip one input bit, follow it through a Keccak round, then switch off one step and measure how far the change still spreads.",
+    },
   ],
   blake2b: [
     {
@@ -1180,6 +1210,11 @@ export const ALGORITHM_DEMOS: Record<string, DemoResource[]> = {
       title: "TESLA Broadcast",
       url: "https://systemslibrarian.github.io/crypto-lab-tesla-broadcast/",
       note: "Authenticates a broadcast with a one-way HMAC key chain and delayed disclosure: forges a shared-key MAC, then verifies a later key after dropped packets.",
+    },
+    {
+      title: "Your Authenticator App",
+      url: "https://systemslibrarian.github.io/crypto-lab-authenticator-app/",
+      note: "Beginner lab on six-digit TOTP codes (RFC 6238), which use HMAC-SHA-1 here rather than HMAC-SHA-256. Old, reused and wrong-site codes fail; a fake sign-in page that passes on a good code still works.",
     },
   ],
   cmac_aes: [
@@ -1758,6 +1793,11 @@ export const ALGORITHM_DEMOS: Record<string, DemoResource[]> = {
       title: "Next Number",
       url: "https://systemslibrarian.github.io/crypto-lab-next-number/",
       note: "Predicts a generator's next output: reads a toy LCG off its own recurrence, recovers Java's 48-bit state from two ints, then lifts a 512-bit truncated LCG with lattices.",
+    },
+    {
+      title: "Random Planes",
+      url: "https://systemslibrarian.github.io/crypto-lab-random-planes/",
+      note: "What a secure generator must avoid: RANDU's output falls on 15 flat planes and its next number can be computed, and Java's Random state is recovered from two outputs. Compares browser randomness from the same angle; implements no DRBG.",
     },
   ],
   fortuna: [
