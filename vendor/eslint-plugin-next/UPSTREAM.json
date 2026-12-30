@@ -1,9 +1,9 @@
 {
   "name": "@next/eslint-plugin-next",
-  "version": "16.4.5",
-  "tarball": "https://registry.npmjs.org/@next/eslint-plugin-next/-/eslint-plugin-next-16.4.5.tgz",
-  "integrity": "sha512-dNmc4y4En/34tWxaBFF2tG/R9GeiRwVPf7v8Az/Pqk8FcT4Uv0ePmrZKvWBL2nFy1QprPgJW+6XjfyV6jbRV3Q==",
-  "sha256": "d09b4257bb9501341f996ba588e48967f26730b43f7047ee751fbe2c8b8750a1",
+  "version": "16.5.3",
+  "tarball": "https://registry.npmjs.org/@next/eslint-plugin-next/-/eslint-plugin-next-16.5.3.tgz",
+  "integrity": "sha512-n4h3UnNTOGCuab2o9msLmXKU/mWU8dkUeNzsVdq0tgRBgY3vvhR1W01vE3TfUkqvZdDnLQPd9WW4WjVgGRiqpw==",
+  "sha256": "023c08ada14993917686ef5f1fb42aeb52e9961f659ef88a384d12b3e0a1f42d",
   "gitHead": null,
   "licenseSource": {
     "sourceCommit": "e273d5b2e869d0be06c0e86f788e1594f9dd40cf",
@@ -11,6 +11,11 @@
     "url": "https://github.com/vercel/next.js/blob/e273d5b2e869d0be06c0e86f788e1594f9dd40cf/license.md"
   },
   "files": [
+    {
+      "path": "README.md",
+      "sha256": "676f78a4be309f5b9d88726a02b86318a94273f73041550ada1401176622054f",
+      "bytes": 148
+    },
     {
       "path": "dist/index.d.ts",
       "sha256": "428fbb43ab6e964fc33a17eb50874986622a5ac108696b53ee0cbfb58e51aeb7",
@@ -143,13 +148,13 @@
     },
     {
       "path": "dist/rules/no-html-link-for-pages.d.ts",
-      "sha256": "15e0d2ae63598741afe0503dfaca085552936706417285cd2c4d56c5bb71f25b",
-      "bytes": 83
+      "sha256": "99a5fcdeef835e3b1a96041c440a20aa5ff0433923ce7ffb49216f12d805f9d3",
+      "bytes": 102
     },
     {
       "path": "dist/rules/no-html-link-for-pages.js",
-      "sha256": "3b184e28aa8997eb8e7f7b43c8da327fd3e2a2acf826e6e328632e7006687baa",
-      "bytes": 9550
+      "sha256": "208fc2667f9a65fc85aa2d779c83df4a864f99a9e781c03d6af136d70ea655a8",
+      "bytes": 13778
     },
     {
       "path": "dist/rules/no-img-element.d.ts",
@@ -282,27 +287,22 @@
       "bytes": 8897
     },
     {
-      "path": "LICENSE",
+      "path": "license.md",
       "sha256": "ee765244e2d59f5234d474f62e0766fa0c8b99af967fdd4c0cb8dcb0c76ea224",
       "bytes": 1079
     },
     {
       "path": "package.json",
-      "sha256": "7f3ebe4ccae1bd8700a27e8bd680b33a724e233c8013e6cc4f83a7825bf87430",
-      "bytes": 748
-    },
-    {
-      "path": "README.md",
-      "sha256": "676f78a4be309f5b9d88726a02b86318a94273f73041550ada1401176622054f",
-      "bytes": 148
+      "sha256": "12a61f88e357c03f7b8a4d09325cf47a1168a33b6c7f7c968b02e5a849414a79",
+      "bytes": 811
     }
   ],
   "changes": {
-    "package.json": "Replace only the vulnerable fast-glob runtime dependency with exact glob13.0.6; omit upstream development-only dependencies from the local file package. Package version/name and all44 exported rule implementation files remain at16.4.5.",
-    "dist/utils/get-root-dirs.js": "Migrate only the Next root-directory consumer to glob13; preserve directories-only, followed symlinks, absolute/relative prefixes, explicit trailing slash and trailing globstar semantics. Negated extglob includes dot paths as upstream did. Frozen parity fixtures validate results and no-html-link-for-pages diagnostics; this is not a general fast-glob shim."
+    "package.json": "Replace only the vulnerable fast-glob runtime dependency with exact glob14.0.9; omit upstream development-only dependencies from the local file package. Package version/name and all44 exported rule implementation files remain at16.5.3.",
+    "dist/utils/get-root-dirs.js": "Migrate only the Next root-directory consumer to glob14; preserve directories-only, followed symlinks, absolute/relative prefixes, explicit trailing slash and trailing globstar semantics. Negated extglob includes dot paths as upstream did. Frozen parity fixtures validate results and no-html-link-for-pages diagnostics; this is not a general fast-glob shim."
   },
   "patchedHashes": {
-    "package.json": "b21e7e1ff3dec3dda7e7e213645a1c6722893ea47959589326d5933cbbb8300f",
+    "package.json": "e55bb3f1256aa92801ad5a408246ae9c8598af0a3f19e2a710a1f3d6310d6c6a",
     "dist/utils/get-root-dirs.js": "a285e82aeb99c2003592754bb9ac8d7c0156f0e8256d8fba84f475e80d8c606f"
   }
 }

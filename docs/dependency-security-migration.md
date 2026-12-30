@@ -51,6 +51,23 @@ the existing declared semantic palette instead of inheriting unstyled text.
 This known rendering difference is recorded explicitly; full pixel equality in
 all scrolled states is not claimed.
 
+## Refresh of 2026-12-29
+
+The sections above describe the first migration and keep its version numbers. The
+vendored copy is now the exact npm 16.5.3 distribution, and glob is 14.0.9, because
+GHSA-qxr8-q827-836c affects glob 13.0.5 to 14.0.5. Upstream changed one rule,
+`no-html-link-for-pages`, which now also follows constants and simple `map` callbacks,
+and it now ships `license.md`. The root-directory consumer did not change upstream, so
+the local patch to it is byte-identical. The selector-parser regression uses 7.2.1.
+
+To repeat this: download the tarball with `npm pack`, replace the vendored files,
+reapply the two changes that `UPSTREAM.json` lists, and update its hashes, the glob
+version in `src/__tests__/next-lint-vendor.test.ts` and `eslint-config-next` together.
+A Dependabot group that moves `eslint-config-next` fails until this is done. That is
+intended. If `npm install` stops with "Unable to resolve reference $postcss", write the
+two `$` overrides as literal versions for the install, then restore them; `npm ci`
+accepts the result.
+
 Initial maintenance record: b1ef1d65-0201-48db-8261-a4603583443c. The Next16
 follow-up preserves that history and refreshes the recorded upstream package.
 A candidate audit passing does not establish integration or production delivery;

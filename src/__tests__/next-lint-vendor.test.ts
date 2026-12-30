@@ -64,7 +64,7 @@ describe("integrity-pinned Next lint package", () => {
     expect(pluginPackage.version).toBe(upstream.version);
     expect(pluginPackage.dependencies).toEqual({
       "@eslint-community/eslint-utils": "4.9.1",
-      glob: "13.0.6",
+      glob: "14.0.9",
     });
   });
 

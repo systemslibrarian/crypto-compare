@@ -12,6 +12,7 @@ var _definerule = require("../utils/define-rule");
 var _path = /*#__PURE__*/ _interop_require_wildcard(require("path"));
 var _fs = /*#__PURE__*/ _interop_require_wildcard(require("fs"));
 var _getrootdirs = require("../utils/get-root-dirs");
+var _eslintutils = require("@eslint-community/eslint-utils");
 var _url = require("../utils/url");
 function _array_like_to_array(arr, len) {
     if (len == null || len > arr.length) len = arr.length;
@@ -134,6 +135,45 @@ var memoize = function(fn) {
 var cachedGetUrlFromPagesDirectories = memoize(_url.getUrlFromPagesDirectories);
 var cachedGetUrlFromAppDirectory = memoize(_url.getUrlFromAppDirectory);
 var url = 'https://nextjs.org/docs/messages/no-html-link-for-pages';
+// Resolve direct constants first, then the first parameter of an inline map
+// callback over a static array. Unknown values are left to runtime.
+function getHrefValues(node, sourceCode) {
+    var scope = sourceCode.getScope(node);
+    var constant = (0, _eslintutils.getStaticValue)(node, scope);
+    if (constant) return [
+        constant.value
+    ];
+    var identifier = node.type === 'MemberExpression' ? node.object : node;
+    if (identifier.type !== 'Identifier') return [];
+    var variable = (0, _eslintutils.findVariable)(scope, identifier);
+    if (!variable || variable.defs.length !== 1) return [];
+    var definition = variable.defs[0];
+    if (definition.type !== 'Parameter') return [];
+    var callback = definition.node;
+    var call = callback.parent;
+    if (callback.type !== 'ArrowFunctionExpression' && callback.type !== 'FunctionExpression' || callback.params[0] !== definition.name || call.type !== 'CallExpression' || call.arguments[0] !== callback || call.callee.type !== 'MemberExpression' || (0, _eslintutils.getPropertyName)(call.callee, sourceCode.getScope(call)) !== 'map') {
+        return [];
+    }
+    // Do not infer values when the callback reassigns, mutates, or passes its
+    // parameter to another function. Only direct reads in JSX are supported.
+    if (variable.references.some(function(reference) {
+        if (!reference.isReadOnly()) return true;
+        var parent = reference.identifier.parent;
+        var container = parent.type === 'MemberExpression' && parent.object === reference.identifier ? parent.parent : parent;
+        return container.type !== 'JSXExpressionContainer';
+    })) {
+        return [];
+    }
+    var array = (0, _eslintutils.getStaticValue)(call.callee.object, sourceCode.getScope(call));
+    if (!array || !Array.isArray(array.value)) return [];
+    if (node.type === 'Identifier') return array.value;
+    if (node.type !== 'MemberExpression') return [];
+    var property = (0, _eslintutils.getPropertyName)(node, scope);
+    if (property == null) return [];
+    return array.value.map(function(item) {
+        return item != null && Object.prototype.hasOwnProperty.call(item, property) ? item[property] : undefined;
+    });
+}
 var _default = (0, _definerule.defineRule)({
     meta: {
         docs: {
@@ -202,6 +242,7 @@ var _default = (0, _definerule.defineRule)({
         var allUrlRegex = _to_consumable_array(pageUrls).concat(_to_consumable_array(appDirUrls));
         return {
             JSXOpeningElement: function JSXOpeningElement(node) {
+                var _getStaticValue;
                 if (node.name.name !== 'a') {
                     return;
                 }
@@ -211,13 +252,13 @@ var _default = (0, _definerule.defineRule)({
                 var target = node.attributes.find(function(attr) {
                     return attr.type === 'JSXAttribute' && attr.name.name === 'target';
                 });
-                if (target && target.value.value === '_blank') {
+                if ((target === null || target === void 0 ? void 0 : target.value) && (target.value.type === 'Literal' ? target.value.value === '_blank' : target.value.type === 'JSXExpressionContainer' && ((_getStaticValue = (0, _eslintutils.getStaticValue)(target.value.expression, context.sourceCode.getScope(node))) === null || _getStaticValue === void 0 ? void 0 : _getStaticValue.value) === '_blank')) {
                     return;
                 }
                 var href = node.attributes.find(function(attr) {
                     return attr.type === 'JSXAttribute' && attr.name.name === 'href';
                 });
-                if (!href || href.value && href.value.type !== 'Literal') {
+                if (!(href === null || href === void 0 ? void 0 : href.value)) {
                     return;
                 }
                 var hasDownloadAttr = node.attributes.find(function(attr) {
@@ -226,19 +267,46 @@ var _default = (0, _definerule.defineRule)({
                 if (hasDownloadAttr) {
                     return;
                 }
-                var hrefPath = (0, _url.normalizeURL)(href.value.value);
-                // Outgoing links are ignored
-                if (/^(https?:\/\/|\/\/)/.test(hrefPath)) {
-                    return;
-                }
-                allUrlRegex.forEach(function(foundUrl) {
-                    if (foundUrl.test((0, _url.normalizeURL)(hrefPath))) {
-                        context.report({
-                            node: node,
-                            message: "Do not use an `<a>` element to navigate to `".concat(hrefPath, "`. Use `<Link />` from `next/link` instead. See: ").concat(url)
-                        });
+                var expression = href.value.type === 'JSXExpressionContainer' ? href.value.expression : href.value;
+                var hrefPaths = getHrefValues(expression, context.sourceCode);
+                var _iteratorNormalCompletion = true, _didIteratorError = false, _iteratorError = undefined;
+                try {
+                    var _loop = function() {
+                        var value = _step.value;
+                        if (typeof value !== 'string') return "continue";
+                        var hrefPath = (0, _url.normalizeURL)(value);
+                        // Outgoing links are ignored.
+                        if (/^(https?:\/\/|\/\/)/.test(hrefPath)) return "continue";
+                        if (allUrlRegex.some(function(foundUrl) {
+                            return foundUrl.test(hrefPath);
+                        })) {
+                            context.report({
+                                node: node,
+                                message: "Do not use an `<a>` element to navigate to `".concat(hrefPath, "`. Use `<Link />` from `next/link` instead. See: ").concat(url)
+                            });
+                            // A mapped anchor can have several internal destinations.
+                            // Report the element once, using the first matching destination.
+                            return "break";
+                        }
+                    };
+                    for(var _iterator = hrefPaths[Symbol.iterator](), _step; !(_iteratorNormalCompletion = (_step = _iterator.next()).done); _iteratorNormalCompletion = true){
+                        var _ret = _loop();
+                        if (_ret === "break") break;
                     }
-                });
+                } catch (err) {
+                    _didIteratorError = true;
+                    _iteratorError = err;
+                } finally{
+                    try {
+                        if (!_iteratorNormalCompletion && _iterator.return != null) {
+                            _iterator.return();
+                        }
+                    } finally{
+                        if (_didIteratorError) {
+                            throw _iteratorError;
+                        }
+                    }
+                }
             }
         };
     }
